@@ -1,0 +1,182 @@
+.caidel-wrap {
+    max-width: 900px;
+    margin-top: 20px;
+}
+
+.caidel-header {
+    margin-bottom: 20px;
+}
+
+.caidel-header h1 {
+    margin: 0 0 8px;
+}
+
+.caidel-header p {
+    margin: 0;
+    color: #646970;
+}
+
+.caidel-card {
+    background: #fff;
+    border: 1px solid #dcdcde;
+    border-radius: 6px;
+    margin-bottom: 16px;
+    overflow: hidden;
+}
+
+.caidel-card h2 {
+    margin: 0;
+    padding: 14px 18px;
+    border-bottom: 1px solid #dcdcde;
+    background: #f6f7f7;
+    font-size: 15px;
+    line-height: 1.4;
+}
+
+.caidel-card-body {
+    padding: 18px;
+}
+
+.caidel-row {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    margin-bottom: 16px;
+}
+
+.caidel-row:last-child {
+    margin-bottom: 0;
+}
+
+.caidel-row-label {
+    width: 230px;
+    flex-shrink: 0;
+    font-weight: 600;
+    color: #1d2327;
+    padding-top: 3px;
+}
+
+.caidel-row-content {
+    flex: 1;
+}
+
+.caidel-input-group {
+    margin-bottom: 8px;
+}
+
+.caidel-input-group:last-child {
+    margin-bottom: 0;
+}
+
+.caidel-input-group label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.caidel-text-input {
+    width: 100%;
+    max-width: 420px;
+}
+
+.caidel-text-input.small {
+    max-width: 90px;
+}
+
+.caidel-helper-link {
+    display: inline-block;
+    margin-top: 8px;
+}
+
+.caidel-helper-text {
+    margin-top: 4px;
+    color: #646970;
+}
+
+.caidel-toggle {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+}
+
+.caidel-toggle input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.caidel-toggle-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    border-radius: 24px;
+    transition: .25s;
+}
+
+.caidel-toggle-slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: #fff;
+    border-radius: 50%;
+    transition: .25s;
+}
+
+.caidel-toggle input:checked + .caidel-toggle-slider {
+    background-color: #2271b1;
+}
+
+.caidel-toggle input:checked + .caidel-toggle-slider:before {
+    transform: translateX(20px);
+}
+
+.caidel-search-dependent-row.caidel-disabled {
+    transition: opacity .25s;
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+.caidel-help-tooltip {
+    margin-left: 4px;
+    color: #646970;
+    vertical-align: middle;
+    cursor: help;
+}
+
+.caidel-card-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px solid #dcdcde;
+}
+
+.caidel-card-actions .button[disabled] {
+    cursor: not-allowed;
+}
+
+.caidel-mt-0 {
+    margin-top: 0;
+}
+
+.caidel-mt-8 {
+    margin-top: 8px;
+}
+
+.caidel-mt-16 {
+    margin-top: 16px;
+}
+
+.caidel-mt-8-reset {
+    margin: 8px 0 0;
+}
