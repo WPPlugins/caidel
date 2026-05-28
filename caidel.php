@@ -1,14 +1,14 @@
 <?php
 /**
- * Plugin Name: CAIDEL: Agentic Commerce Platform - AI Shopping Assistant & AI Search
- * Description: Agentic commerce platform - AI shopping assistant and AI product search plugin for WordPress and WooCommerce that helps customers discover products faster and improves ecommerce conversions.
- * Version: 1.0.0
+ * Plugin Name: CAIDEL: Agentic Commerce Intelligence - AI Shopping Assistant & AI Search for WooCommerce
+ * Description: Agentic commerce intelligence - AI shopping assistant and AI product search plugin for WordPress and WooCommerce that helps customers discover products faster and improves ecommerce conversions.
+ * Version: 1.0.1
  * Author: CAIDEL
  * Author URI: https://www.caidel.com
  * Text Domain: caidel
  * Domain Path: /languages
  * Requires at least: 6.0
- * Tested up to: 6.9
+ * Tested up to: 7.0
  * Requires PHP: 7.4
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -39,6 +39,11 @@ final class Caidel_Plugin {
 	 * Option name used to store plugin settings.
 	 */
 	const OPTION_NAME = 'caidel_settings';
+
+	/**
+	 * Option used to store install notice token.
+	 */
+	const INSTALL_NOTICE_OPTION = 'caidel_install_notice_token';
 
 	/**
 	 * Default remote CAIDEL origin.
@@ -74,6 +79,8 @@ final class Caidel_Plugin {
 	private function __construct() {
 		add_action( 'admin_menu', array( $this, 'register_admin_menu' ) );
 		add_action( 'admin_init', array( $this, 'register_settings' ) );
+		add_action( 'admin_notices', array( $this, 'render_install_notice' ) );
+		add_action( 'wp_ajax_caidel_dismiss_install_notice', array( $this, 'ajax_dismiss_install_notice' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_assets' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), array( $this, 'filter_plugin_action_links' ) );
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_frontend_assets' ) );
@@ -88,6 +95,13 @@ final class Caidel_Plugin {
 		add_filter( 'woocommerce_product_export_column_names', array( $this, 'register_permalink_export_column' ) );
 		add_filter( 'woocommerce_product_export_product_default_columns', array( $this, 'register_permalink_export_column' ) );
 		add_filter( 'woocommerce_product_export_product_column_permalink', array( $this, 'add_permalink_export_value' ), 10, 2 );
+	}
+
+	/**
+	 * Activation callback for install notice visibility.
+	 */
+	public static function activate() {
+		update_option( self::INSTALL_NOTICE_OPTION, (string) time(), false );
 	}
 
 	/**
@@ -131,5 +145,7 @@ final class Caidel_Plugin {
 		return $custom_actions;
 	}
 }
+
+register_activation_hook( __FILE__, array( 'Caidel_Plugin', 'activate' ) );
 
 Caidel_Plugin::instance();

@@ -12,6 +12,79 @@ if ( ! defined( 'ABSPATH' ) ) {
 trait Caidel_Admin_Trait {
 
 	/**
+	 * Render install notice on CAIDEL-related admin screens.
+	 */
+	public function render_install_notice() {
+		$notice_token = (string) get_option( self::INSTALL_NOTICE_OPTION, '' );
+
+		if ( '' === $notice_token || ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
+		$user_id         = get_current_user_id();
+		$dismissed_token = (string) get_user_meta( $user_id, 'caidel_install_notice_dismissed_token', true );
+
+		if ( hash_equals( $notice_token, $dismissed_token ) ) {
+			return;
+		}
+
+		$screen = get_current_screen();
+
+		if ( ! $screen ) {
+			return;
+		}
+
+		$is_allowed_screen = in_array( $screen->id, array( 'plugins', 'settings_page_caidel' ), true );
+
+		if ( ! $is_allowed_screen ) {
+			return;
+		}
+
+		$app_url = 'https://app.caidel.com?utm_source=wordpress&utm_medium=plugin';
+		$nonce   = wp_create_nonce( 'caidel_dismiss_install_notice' );
+		?>
+		<div class="notice notice-info is-dismissible caidel-install-notice" data-caidel-dismiss-nonce="<?php echo esc_attr( $nonce ); ?>">
+			<p>
+				<strong><?php esc_html_e( 'CAIDEL:', 'caidel' ); ?></strong>
+				<?php esc_html_e( 'Start your 30-days free trial by submitting your request at', 'caidel' ); ?>
+				<a href="<?php echo esc_url( $app_url ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'CAIDEL App', 'caidel' ); ?></a>.
+			</p>
+		</div>
+		<script>
+			jQuery( document ).on( 'click', '.caidel-install-notice .notice-dismiss', function () {
+				var $notice = jQuery( this ).closest( '.caidel-install-notice' );
+				jQuery.post(
+					ajaxurl,
+					{
+						action: 'caidel_dismiss_install_notice',
+						nonce: $notice.data( 'caidel-dismiss-nonce' )
+					}
+				);
+			} );
+		</script>
+		<?php
+	}
+
+	/**
+	 * Persist install notice dismissal for the current user.
+	 */
+	public function ajax_dismiss_install_notice() {
+		check_ajax_referer( 'caidel_dismiss_install_notice', 'nonce' );
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Unauthorized.', 'caidel' ) ), 403 );
+		}
+
+		$notice_token = (string) get_option( self::INSTALL_NOTICE_OPTION, '' );
+
+		if ( '' !== $notice_token ) {
+			update_user_meta( get_current_user_id(), 'caidel_install_notice_dismissed_token', $notice_token );
+		}
+
+		wp_send_json_success();
+	}
+
+	/**
 	 * Add top-level menu entry.
 	 */
 	public function register_admin_menu() {

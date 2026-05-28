@@ -1,36 +1,42 @@
-=== CAIDEL: Agentic Commerce Platform - AI Shopping Assistant & AI Search ===
+=== CAIDEL: Agentic Commerce Intelligence - AI Shopping Assistant & AI Search for WooCommerce ===
 Contributors: hadadian
 Tags: ai shopping assistant, ai search, product search, woocommerce, guided selling
 Requires at least: 6.0
-Tested up to: 6.9
+Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Agentic commerce platform AI shopping assistant and WooCommerce search plugin for WordPress that boosts product discovery and ecommerce conversions.
+
+Guide every sale with AI shopping assistance and AI search for your WooCommerce store. No setup fee, 30-day free trial.
+
 
 == Description ==
 
-CAIDEL adds an agentic commerce platform with an AI shopping assistant and AI-powered product search experience for WordPress and WooCommerce sites.
+CAIDEL builds an AI shopping assistant and AI-powered search around your product catalog, brand, and storefront — not a generic tool.
 
-With CAIDEL Search, you can optimize the search experience on your site by allowing your users to use sentences to describe their problems, just like they can on platforms like Google. By giving users the option to describe their needs more naturally in the search bar, CAIDEL helps you improve product discovery, increasing conversion rate.
+Submit your request, and in less than two working days we prepare your AI agent for your store.
 
-With the CAIDEL Assistant, you can embed an on-site shopping assistant in your storefront for automated guided selling. You can provide your users with additional guidance if they need it, using a form and generated response based on your product catalog or website. With this, users can more easily find the products they're looking for.
+For shoppers:
 
-Use this plugin to connect your CAIDEL account with WordPress Admin, and configure how CAIDEL AI works for your storefront.
+* Guided selling experience that helps them find the right product, even for complex or high-touch purchases
+* Natural language product search — describe what they want, not just keywords
+* Faster discovery and more confident buying decisions
 
-Features:
+For store owners:
 
-* Add the CAIDEL assistant anywhere using the Gutenberg block.
-* Connect your CAIDEL workspace from WordPress Admin.
-* Configure AI-powered product search behavior for WooCommerce.
-* Choose search modes such as AI Only, Hybrid, and Rescue (explained below).
-* Export product data with permalink support for CAIDEL indexing and workflow sync.
+* AI experience built around your catalog, website content, and brand style
+* Assistant styling adapted to match your storefront so it feels integrated, not separate
+* Three search modes: AI Only, Hybrid, and Rescue — you choose how CAIDEL fits your current setup
+* Gutenberg block to place the assistant anywhere on your site
+* WordPress Admin connection to your CAIDEL workspace
+* Product export with permalink support for CAIDEL indexing
 
-CAIDEL is a good fit for store owners who want to improve product discovery, guided selling, and AI-assisted search on ecommerce sites.
+No setup fee. No credit card required. If you continue after the 30-day free trial, pricing starts from EUR 50/month.
 
-This plugin connects to CAIDEL-hosted services to render the assistant and related AI functionality.
+Start your free trial by submitting your request at [CAIDEL App](https://app.caidel.com?utm_source=wordpress&utm_medium=plugin).
+
 
 == External services ==
 
@@ -38,7 +44,7 @@ This plugin connects to CAIDEL-hosted services to provide the AI assistant and A
 
 Service provider:
 CAIDEL
-[https://caidel.com](https://caidel.com)
+[CAIDEL Website](https://caidel.com?utm_source=wordpress&utm_medium=plugin)
 
 This plugin may send data to CAIDEL when:
 
@@ -54,10 +60,11 @@ Data sent may include:
 * Product or catalog context used for AI search integrations.
 
 Privacy Policy:
-[https://caidel.com/privacy-policy](https://caidel.com/privacy-policy)
+[CAIDEL Privacy Policy](https://caidel.com/privacy-policy?utm_source=wordpress&utm_medium=plugin)
 
 Terms and Conditions:
-[https://caidel.com/terms-and-conditions](https://caidel.com/terms-and-conditions)
+[CAIDEL Terms and Conditions](https://caidel.com/terms-and-conditions?utm_source=wordpress&utm_medium=plugin)
+
 
 == Installation ==
 
@@ -68,12 +75,60 @@ Terms and Conditions:
 5. Configure AI search and integration settings.
 6. Add the `CAIDEL AI` block to any page where you want to display the assistant.
 
+
 == Frequently Asked Questions ==
 
+= What does CAIDEL do? =
+
+CAIDEL adds an AI shopping assistant and AI-powered search to your storefront so customers can find products faster and shop with more confidence.
+
+= Is CAIDEL built for my store or generic? =
+
+CAIDEL is built around your store. We use your catalog, website content, storefront context, and brand style to prepare the experience for your webshop.
+
+= Will the assistant match my website design? =
+
+Yes. Styling is part of the customization. CAIDEL can adapt the assistant to fit your webshop so it feels like part of your storefront rather than a separate experience.
+
+= How do I get started? =
+
+Submit your request through the [CAIDEL App](https://app.caidel.com?utm_source=wordpress&utm_medium=plugin). We prepare your AI agent in less than two working days.
+
+= Is there a setup fee? =
+
+No. There is no setup fee.
+
+= Do I need a credit card to start? =
+
+No. The 30-day free trial does not require a credit card.
+
+= When do I pay? =
+
+You only pay if you decide to continue after the 30-day free trial. If you do not continue, there is no charge.
+
+= How is pricing decided? =
+
+Pricing depends on customer usage and the complexity of the AI solution, including token usage. Plans start from EUR 50/month.
+
+= What support is included during the trial? =
+
+If you want, our customer success team can work closely with you during the trial to help shape the experience around your customer journey.
+
+= Where is my data hosted? =
+
+CAIDEL uses European servers for its hosted services and is designed with GDPR compliance in mind. For more information about how data is handled, please review our [Privacy Policy](https://caidel.com/privacy-policy?utm_source=wordpress&utm_medium=plugin).
+
+= Which countries are eligible? =
+
+CAIDEL is available to merchants worldwide. It is a European solution built for stores around the globe.
+
+= Do you offer regional pricing or discounts? =
+
+In some cases, CAIDEL may offer discounted pricing for eligible regions or businesses. Please contact us through [CAIDEL Contact](https://caidel.com/contact?utm_source=wordpress&utm_medium=plugin) to discuss availability.
 
 = Does this plugin require WooCommerce? =
 
-No. The plugin works on WordPress sites without WooCommerce. WooCommerce is only required for product export features.
+No. The plugin works on WordPress sites without WooCommerce. WooCommerce is only required for product export and catalog-related features.
 
 = Where do I find my Project ID and Provider ID? =
 
@@ -85,18 +140,25 @@ _AI Only_ replaces your default search with CAIDEL.
 
 _Hybrid_ shows both CAIDEL AI responses and your default search results.
 
-_Rescue_ is a fallback mode for supported search and assistant flows, showing CAIDEL AI only when your default search wasn't able to find any results.
+_Rescue_ shows CAIDEL AI results when your default search cannot find relevant results.
 
-= Where can I get support? =
+= Can I place the assistant anywhere on my site? =
 
-Support is available at:
-[https://caidel.com/contact](https://caidel.com/contact)
+Yes. You can add the CAIDEL assistant using the Gutenberg block.
 
 = Does this plugin use an external service? =
 
 Yes. The plugin connects to CAIDEL-hosted services to render the assistant and related AI search functionality.
 
+= Where can I learn more or get support? =
+
+Visit the [CAIDEL Website](https://caidel.com?utm_source=wordpress&utm_medium=plugin), start through the [CAIDEL App](https://app.caidel.com?utm_source=wordpress&utm_medium=plugin), or contact us at [CAIDEL Contact](https://caidel.com/contact?utm_source=wordpress&utm_medium=plugin).
+
+
 == Changelog ==
 
+= 1.0.1 =
+* Minor admin and readme updates.
+
 = 1.0.0 =
-* Current stable release.
+* Initial release.
