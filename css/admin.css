@@ -1,47 +1,293 @@
+/* CAIDEL admin: one design system for every screen.
+
+   Tokens first, scoped to the page frame so nothing outside the plugin's own
+   screens changes. The palette is caidel.com's: a deep navy-indigo for the
+   title, indigo for everything a merchant can press, a soft grey canvas
+   behind white cards. Inter and DM Mono are named first and used when the
+   machine has them; no web font is ever loaded into wp-admin. */
+
 .caidel-wrap {
-    max-width: 900px;
-    margin-top: 20px;
+    --caidel-canvas: #f6f8fb;
+    --caidel-surface: #fff;
+    --caidel-surface-2: #f6f8fb;
+    --caidel-border: #e3e7ef;
+    --caidel-border-strong: #c7d2fe;
+    --caidel-text: #0b0b0b;
+    --caidel-text-2: #444140;
+    --caidel-muted: #6b6764;
+    --caidel-brand: #02006a;
+    --caidel-accent: #6366f1;
+    --caidel-accent-soft: #eef2ff;
+    --caidel-accent-tint: #e0e7ff;
+    --caidel-accent-ring: #c7d2fe;
+    --caidel-accent-strong: #312e81;
+    --caidel-dark: #0b1021;
+    --caidel-warm: #fbf6f1;
+    --caidel-warm-border: #e7d8c9;
+    --caidel-warm-text: #7a6653;
+    --caidel-success: #15803d;
+    --caidel-success-soft: #ecfdf3;
+    --caidel-warning: #a16207;
+    --caidel-warning-soft: #fdf6e3;
+    --caidel-danger: #b91c1c;
+    --caidel-danger-soft: #fef2f2;
+    --caidel-r-sm: 6px;
+    --caidel-r-md: 10px;
+    --caidel-r-lg: 14px;
+    --caidel-r-pill: 999px;
+    --caidel-sh-1: 0 1px 2px rgba(11, 16, 33, 0.04), 0 1px 3px rgba(11, 16, 33, 0.06);
+    --caidel-sh-2: 0 6px 16px rgba(11, 16, 33, 0.08);
+    --caidel-sh-3: -4px 0 24px rgba(11, 16, 33, 0.14);
+    --caidel-fs-xs: 11px;
+    --caidel-fs-sm: 12px;
+    --caidel-fs-base: 13px;
+    --caidel-fs-md: 14px;
+    --caidel-fs-lg: 16px;
+    --caidel-fs-xl: 22px;
+    --caidel-fs-2xl: 28px;
+    --caidel-font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+    --caidel-mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    max-width: 1100px;
+    margin-top: 12px;
+    font-family: var(--caidel-font);
+    color: var(--caidel-text);
 }
+
+/* The canvas behind our screens only. */
+body.caidel-admin #wpwrap,
+body.caidel-admin #wpcontent,
+body.caidel-admin #wpfooter {
+    background: #f6f8fb;
+}
+
+.caidel-wrap .wp-header-end {
+    display: none;
+}
+
+/* --- Page header --------------------------------------------------------- */
 
 .caidel-header {
-    margin-bottom: 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin: 8px 0 24px;
 }
 
-.caidel-header h1 {
-    margin: 0 0 8px;
+.caidel-header__mark {
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border-radius: var(--caidel-r-md);
+    background: var(--caidel-accent-soft);
+    color: var(--caidel-accent);
 }
 
-.caidel-header p {
+.caidel-header__mark svg {
+    width: 26px;
+    height: 26px;
+}
+
+.caidel-header__text {
+    min-width: 0;
+}
+
+.caidel-wrap .caidel-header h1 {
     margin: 0;
-    color: #646970;
+    padding: 0;
+    font-size: var(--caidel-fs-xl);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+    color: var(--caidel-brand);
 }
+
+.caidel-header__purpose {
+    margin: 4px 0 0;
+    color: var(--caidel-muted);
+    max-width: 72ch;
+    font-size: var(--caidel-fs-base);
+}
+
+.caidel-header__actions {
+    margin-left: auto;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-shrink: 0;
+    padding-top: 4px;
+}
+
+/* --- Cards ---------------------------------------------------------------- */
 
 .caidel-card {
-    background: #fff;
-    border: 1px solid #dcdcde;
-    border-radius: 6px;
-    margin-bottom: 16px;
+    background: var(--caidel-surface);
+    border: 1px solid var(--caidel-border);
+    border-radius: var(--caidel-r-lg);
+    box-shadow: var(--caidel-sh-1);
+    margin-bottom: 20px;
     overflow: hidden;
 }
 
-.caidel-card h2 {
+.caidel-card > h2 {
     margin: 0;
-    padding: 14px 18px;
-    border-bottom: 1px solid #dcdcde;
-    background: #f6f7f7;
-    font-size: 15px;
+    padding: 18px 20px 0;
+    border: 0;
+    background: none;
+    font-size: var(--caidel-fs-lg);
+    font-weight: 600;
+    letter-spacing: -0.01em;
     line-height: 1.4;
+    color: var(--caidel-text);
+}
+
+.caidel-card > h2 + .caidel-card-body {
+    padding-top: 12px;
+}
+
+.caidel-h2__icon {
+    width: 18px;
+    height: 18px;
+    vertical-align: -3px;
+    margin-right: 8px;
+    color: var(--caidel-accent);
 }
 
 .caidel-card-body {
-    padding: 18px;
+    padding: 20px;
 }
+
+.caidel-card-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px solid var(--caidel-border);
+}
+
+.caidel-card-actions .button[disabled] {
+    cursor: not-allowed;
+}
+
+.caidel-actions-left {
+    justify-content: flex-start;
+}
+
+/* --- Accordion: a card that folds, with its state on the summary ---------- */
+
+.caidel-acc > summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 20px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.caidel-acc > summary::-webkit-details-marker {
+    display: none;
+}
+
+.caidel-acc > summary:hover {
+    background: var(--caidel-surface-2);
+}
+
+.caidel-acc > summary:focus-visible {
+    outline: 2px solid var(--caidel-accent);
+    outline-offset: -2px;
+}
+
+.caidel-acc[open] > summary {
+    border-bottom: 1px solid var(--caidel-border);
+}
+
+.caidel-acc__chevron {
+    flex: 0 0 20px;
+    display: grid;
+    place-items: center;
+    color: var(--caidel-muted);
+    transition: transform 0.18s ease;
+}
+
+.caidel-acc__chevron svg {
+    width: 18px;
+    height: 18px;
+}
+
+.caidel-acc[open] > summary .caidel-acc__chevron {
+    transform: rotate(90deg);
+}
+
+.caidel-wrap .caidel-acc__title {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: var(--caidel-fs-lg);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.4;
+    color: var(--caidel-text);
+    flex-shrink: 0;
+}
+
+.caidel-acc__meta {
+    margin-left: auto;
+    color: var(--caidel-muted);
+    font-size: var(--caidel-fs-base);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 45%;
+}
+
+.caidel-acc > .caidel-card-body {
+    animation: caidel-acc-in 0.18s ease-out;
+}
+
+@keyframes caidel-acc-in {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+}
+
+.caidel-acc.is-dirty > summary {
+    box-shadow: inset 3px 0 0 var(--caidel-warning);
+}
+
+.caidel-acc[data-acc-attention="1"]:not([open]) > summary .caidel-acc__title::after {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-left: 8px;
+    border-radius: 50%;
+    background: var(--caidel-accent);
+    vertical-align: middle;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .caidel-acc > .caidel-card-body {
+        animation: none;
+    }
+
+    .caidel-acc__chevron {
+        transition: none;
+    }
+}
+
+/* --- Rows ----------------------------------------------------------------- */
 
 .caidel-row {
     display: flex;
-    gap: 16px;
+    gap: 20px;
     align-items: flex-start;
-    margin-bottom: 16px;
+    margin-bottom: 18px;
 }
 
 .caidel-row:last-child {
@@ -49,15 +295,23 @@
 }
 
 .caidel-row-label {
-    width: 230px;
+    width: 220px;
     flex-shrink: 0;
     font-weight: 600;
-    color: #1d2327;
-    padding-top: 3px;
+    font-size: var(--caidel-fs-base);
+    color: var(--caidel-text);
+    padding-top: 5px;
+    line-height: 1.4;
+}
+
+.caidel-row-label--sub {
+    font-weight: 400;
+    color: var(--caidel-muted);
 }
 
 .caidel-row-content {
     flex: 1;
+    min-width: 0;
 }
 
 .caidel-input-group {
@@ -91,8 +345,78 @@
 
 .caidel-helper-text {
     margin-top: 4px;
-    color: #646970;
+    color: var(--caidel-muted);
+    font-size: var(--caidel-fs-base);
+    max-width: 72ch;
 }
+
+/* Form controls inside our screens only. */
+.caidel-wrap input[type="text"],
+.caidel-wrap input[type="url"],
+.caidel-wrap input[type="email"],
+.caidel-wrap input[type="number"],
+.caidel-wrap input[type="datetime-local"],
+.caidel-wrap select,
+.caidel-wrap textarea {
+    border-color: var(--caidel-border);
+    border-radius: var(--caidel-r-sm);
+    box-shadow: none;
+}
+
+.caidel-wrap input[type="text"]:focus,
+.caidel-wrap input[type="url"]:focus,
+.caidel-wrap input[type="email"]:focus,
+.caidel-wrap input[type="number"]:focus,
+.caidel-wrap input[type="datetime-local"]:focus,
+.caidel-wrap select:focus,
+.caidel-wrap textarea:focus {
+    border-color: var(--caidel-accent);
+    box-shadow: 0 0 0 3px var(--caidel-accent-soft);
+}
+
+.caidel-wrap .button {
+    border-radius: var(--caidel-r-sm);
+}
+
+.caidel-wrap .button-primary,
+.caidel-wrap .button-primary:focus {
+    background: var(--caidel-accent);
+    border-color: var(--caidel-accent);
+    color: var(--caidel-surface);
+    box-shadow: none;
+    text-shadow: none;
+}
+
+.caidel-wrap .button-primary:hover {
+    background: var(--caidel-accent-strong);
+    border-color: var(--caidel-accent-strong);
+}
+
+.caidel-wrap .button-primary:focus-visible {
+    box-shadow: 0 0 0 3px var(--caidel-accent-ring);
+}
+
+.caidel-wrap .button-primary[disabled],
+.caidel-wrap .button-primary:disabled {
+    background: var(--caidel-accent-tint) !important;
+    border-color: var(--caidel-accent-tint) !important;
+    color: var(--caidel-accent-strong) !important;
+    opacity: 0.7;
+}
+
+.caidel-wrap .button-link {
+    color: var(--caidel-accent);
+}
+
+.caidel-wrap a {
+    color: var(--caidel-accent);
+}
+
+.caidel-wrap a:hover {
+    color: var(--caidel-accent-strong);
+}
+
+/* --- Toggle --------------------------------------------------------------- */
 
 .caidel-toggle {
     position: relative;
@@ -114,9 +438,9 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background-color: #ccc;
+    background-color: var(--caidel-border-strong);
     border-radius: 24px;
-    transition: .25s;
+    transition: 0.25s;
 }
 
 .caidel-toggle-slider:before {
@@ -126,44 +450,322 @@
     width: 18px;
     left: 3px;
     bottom: 3px;
-    background-color: #fff;
+    background-color: var(--caidel-surface);
     border-radius: 50%;
-    transition: .25s;
+    box-shadow: 0 1px 2px rgba(11, 16, 33, 0.2);
+    transition: 0.25s;
 }
 
 .caidel-toggle input:checked + .caidel-toggle-slider {
-    background-color: #2271b1;
+    background-color: var(--caidel-accent);
 }
 
 .caidel-toggle input:checked + .caidel-toggle-slider:before {
     transform: translateX(20px);
 }
 
-.caidel-search-dependent-row.caidel-disabled {
-    transition: opacity .25s;
-    opacity: 0.4;
-    pointer-events: none;
+.caidel-toggle input:focus-visible + .caidel-toggle-slider {
+    box-shadow: 0 0 0 3px var(--caidel-accent-ring);
 }
 
-.caidel-help-tooltip {
-    margin-left: 4px;
-    color: #646970;
-    vertical-align: middle;
-    cursor: help;
-}
-
-.caidel-card-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-    margin-top: 20px;
-    padding-top: 14px;
-    border-top: 1px solid #dcdcde;
-}
-
-.caidel-card-actions .button[disabled] {
+.caidel-toggle input[disabled] + .caidel-toggle-slider {
+    opacity: 0.5;
     cursor: not-allowed;
 }
+
+/* --- Pills ---------------------------------------------------------------- */
+
+.caidel-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 20px;
+    padding: 0 8px;
+    border-radius: var(--caidel-r-pill);
+    font-size: var(--caidel-fs-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    background: var(--caidel-surface-2);
+    color: var(--caidel-muted);
+    line-height: 1;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.caidel-pill--accent {
+    background: var(--caidel-accent-soft);
+    color: var(--caidel-accent-strong);
+}
+
+.caidel-pill--success {
+    background: var(--caidel-success-soft);
+    color: var(--caidel-success);
+}
+
+.caidel-pill--warning {
+    background: var(--caidel-warning-soft);
+    color: var(--caidel-warning);
+}
+
+.caidel-pill--danger {
+    background: var(--caidel-danger-soft);
+    color: var(--caidel-danger);
+}
+
+.caidel-pill--warm {
+    background: var(--caidel-warm);
+    color: var(--caidel-warm-text);
+    border: 1px solid var(--caidel-warm-border);
+}
+
+.caidel-pill svg {
+    width: 12px;
+    height: 12px;
+}
+
+/* --- Disclosure, callout, save bar ---------------------------------------- */
+
+.caidel-more {
+    margin-top: 6px;
+    max-width: 72ch;
+}
+
+.caidel-more > summary {
+    cursor: pointer;
+    color: var(--caidel-accent);
+    padding: 6px 0;
+    min-height: 32px;
+    box-sizing: border-box;
+    font-size: var(--caidel-fs-base);
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.caidel-more > summary::-webkit-details-marker {
+    display: none;
+}
+
+.caidel-more__chevron {
+    width: 14px;
+    height: 14px;
+    transition: transform 0.15s ease;
+    flex-shrink: 0;
+}
+
+.caidel-more[open] > summary .caidel-more__chevron {
+    transform: rotate(90deg);
+}
+
+.caidel-more > summary:focus-visible {
+    outline: 2px solid var(--caidel-accent);
+    outline-offset: 2px;
+    border-radius: var(--caidel-r-sm);
+}
+
+.caidel-more p,
+.caidel-more ul {
+    margin: 4px 0 8px;
+    color: var(--caidel-muted);
+    font-size: var(--caidel-fs-base);
+}
+
+.caidel-callout {
+    display: block;
+    padding: 12px 16px;
+    border-radius: var(--caidel-r-md);
+    background: var(--caidel-surface-2);
+    border-left: 3px solid var(--caidel-border-strong);
+}
+
+.caidel-callout--warning {
+    background: var(--caidel-warning-soft);
+    border-left-color: var(--caidel-warning);
+}
+
+.caidel-callout__icon {
+    width: 16px;
+    height: 16px;
+    vertical-align: -3px;
+    margin-right: 8px;
+    color: var(--caidel-warning);
+}
+
+.caidel-wrap .notice.caidel-page-notice {
+    margin: 0 0 20px;
+    padding: 12px 16px;
+    border: 1px solid var(--caidel-warm-border);
+    border-left: 3px solid var(--caidel-warning);
+    border-radius: var(--caidel-r-md);
+    box-shadow: none;
+}
+
+.caidel-wrap .notice.caidel-page-notice p {
+    margin: 0;
+    color: var(--caidel-text-2);
+}
+
+.caidel-save-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 20px;
+    margin-top: 16px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(6px);
+    border: 1px solid var(--caidel-border);
+    border-radius: var(--caidel-r-lg);
+    box-shadow: var(--caidel-sh-2);
+    transition: border-color 0.15s ease;
+}
+
+.caidel-save-bar.is-dirty {
+    border-color: var(--caidel-accent-ring);
+}
+
+.caidel-save-bar__status {
+    margin-right: auto;
+    color: var(--caidel-muted);
+}
+
+.caidel-save-bar .button[disabled] {
+    cursor: not-allowed;
+}
+
+.caidel-card__dirty {
+    margin-left: 8px;
+    font-size: var(--caidel-fs-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--caidel-warning);
+    background: var(--caidel-warning-soft);
+    border-radius: var(--caidel-r-pill);
+    padding: 2px 8px;
+    vertical-align: middle;
+}
+
+/* --- Tabs, toolbar, segments ---------------------------------------------- */
+
+.caidel-wrap .caidel-tabs.nav-tab-wrapper {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    margin: 0 0 20px;
+    border: 1px solid var(--caidel-border);
+    border-radius: var(--caidel-r-pill);
+    background: var(--caidel-surface);
+    box-shadow: var(--caidel-sh-1);
+    align-items: center;
+}
+
+.caidel-wrap .caidel-tabs .nav-tab {
+    float: none;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    border-radius: var(--caidel-r-pill);
+    padding: 6px 14px;
+    font-size: var(--caidel-fs-base);
+    font-weight: 500;
+    color: var(--caidel-muted);
+    line-height: 1.5;
+}
+
+.caidel-wrap .caidel-tabs .nav-tab:hover {
+    color: var(--caidel-text);
+    background: var(--caidel-surface-2);
+}
+
+.caidel-wrap .caidel-tabs .nav-tab-active,
+.caidel-wrap .caidel-tabs .nav-tab-active:hover {
+    background: var(--caidel-accent-soft);
+    color: var(--caidel-accent-strong);
+}
+
+.caidel-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    background: var(--caidel-surface);
+    border: 1px solid var(--caidel-border);
+    border-radius: var(--caidel-r-lg);
+    box-shadow: var(--caidel-sh-1);
+}
+
+.caidel-toolbar__note {
+    margin: 0;
+    color: var(--caidel-muted);
+    font-size: var(--caidel-fs-sm);
+    flex: 1 1 320px;
+    min-width: 0;
+}
+
+.caidel-toolbar__label {
+    font-weight: 600;
+    color: var(--caidel-text);
+    margin-right: 6px;
+}
+
+.caidel-toolbar__free {
+    display: block;
+    margin-top: 2px;
+}
+
+.caidel-segments {
+    display: inline-flex;
+    gap: 2px;
+    margin: 0;
+    padding: 3px;
+    list-style: none;
+    background: var(--caidel-surface-2);
+    border-radius: var(--caidel-r-pill);
+}
+
+.caidel-segments li {
+    margin: 0;
+}
+
+.caidel-segments a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: var(--caidel-r-pill);
+    text-decoration: none;
+    color: var(--caidel-muted);
+    font-size: var(--caidel-fs-base);
+    font-weight: 500;
+}
+
+.caidel-segments a:hover {
+    color: var(--caidel-text);
+}
+
+.caidel-segments a.is-current {
+    background: var(--caidel-surface);
+    color: var(--caidel-accent-strong);
+    box-shadow: var(--caidel-sh-1);
+}
+
+.caidel-segments__count {
+    font-size: var(--caidel-fs-xs);
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: var(--caidel-r-pill);
+    background: var(--caidel-accent-soft);
+    color: var(--caidel-accent-strong);
+}
+
+/* --- Utilities ------------------------------------------------------------ */
 
 .caidel-mt-0 {
     margin-top: 0;
@@ -179,4 +781,1191 @@
 
 .caidel-mt-8-reset {
     margin: 8px 0 0;
+}
+
+.caidel-error {
+    color: var(--caidel-danger);
+}
+
+.caidel-button-danger {
+    color: var(--caidel-danger);
+    border-color: var(--caidel-danger);
+}
+
+.caidel-wrap .button.caidel-button-danger:hover {
+    background: var(--caidel-danger-soft);
+    color: var(--caidel-danger);
+    border-color: var(--caidel-danger);
+}
+
+.caidel-mono {
+    font-family: var(--caidel-mono);
+}
+
+.caidel-nowrap {
+    white-space: nowrap;
+}
+
+/* --- Tables --------------------------------------------------------------- */
+
+.caidel-wrap table.widefat {
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+    border-radius: 0;
+}
+
+.caidel-wrap table.widefat thead th,
+.caidel-wrap table.widefat thead td {
+    border-bottom: 1px solid var(--caidel-border);
+    font-size: var(--caidel-fs-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--caidel-muted);
+    padding: 8px 12px;
+}
+
+.caidel-wrap table.widefat tbody td,
+.caidel-wrap table.widefat tbody th {
+    padding: 10px 12px;
+    vertical-align: top;
+    border-top: 1px solid var(--caidel-border);
+    font-variant-numeric: tabular-nums;
+}
+
+.caidel-wrap table.widefat tbody tr:first-child td,
+.caidel-wrap table.widefat tbody tr:first-child th {
+    border-top: 0;
+}
+
+.caidel-wrap table.widefat.striped > tbody > :nth-child(odd),
+.caidel-wrap table.widefat.striped > tbody > :nth-child(odd) th {
+    background: var(--caidel-surface-2);
+}
+
+.caidel-wrap table.widefat.striped > tbody > :nth-child(even) {
+    background: transparent;
+}
+
+.caidel-trends td,
+.caidel-trends th,
+.caidel-ranks td,
+.caidel-ranks th {
+    white-space: nowrap;
+}
+
+/* --- Agents: rules as a list, one form per card ---------------------------- */
+
+.caidel-rules {
+    margin: 0 0 20px;
+    padding: 0;
+    list-style: none;
+}
+
+.caidel-rule {
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    border: 1px solid var(--caidel-border);
+    border-radius: var(--caidel-r-md);
+    background: var(--caidel-surface);
+}
+
+.caidel-rule.is-editing {
+    background: var(--caidel-accent-soft);
+    border-color: var(--caidel-accent-ring);
+    box-shadow: inset 3px 0 0 var(--caidel-accent);
+}
+
+.caidel-rule--paused .caidel-rule__text {
+    color: var(--caidel-muted);
+}
+
+.caidel-rule__head {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    flex-wrap: wrap;
+}
+
+.caidel-rule__scope {
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    padding: 0 8px;
+    border-radius: var(--caidel-r-pill);
+    font-size: var(--caidel-fs-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--caidel-muted);
+    background: var(--caidel-surface-2);
+}
+
+.caidel-rule__priority {
+    color: var(--caidel-muted);
+    font-size: var(--caidel-fs-sm);
+}
+
+.caidel-rule__text {
+    margin: 6px 0 4px;
+    white-space: pre-wrap;
+}
+
+.caidel-rule__audit {
+    margin: 0;
+    color: var(--caidel-muted);
+    font-size: var(--caidel-fs-sm);
+}
+
+.caidel-rule__audit .button-link {
+    font-size: var(--caidel-fs-sm);
+}
+
+.caidel-rule-form {
+    background: var(--caidel-surface-2);
+    border-radius: var(--caidel-r-md);
+    padding: 16px;
+}
+
+.caidel-rule-form__title {
+    margin: 0 0 12px;
+    font-size: var(--caidel-fs-md);
+}
+
+.caidel-rules-counter {
+    text-align: right;
+}
+
+.caidel-rules-notice {
+    padding: 8px 12px;
+    background: var(--caidel-warning-soft);
+    border-left: 3px solid var(--caidel-warning);
+    border-radius: var(--caidel-r-sm);
+}
+
+.caidel-scope__option {
+    display: block;
+    margin-bottom: 6px;
+}
+
+.caidel-scope__terms {
+    margin-top: 8px;
+    padding: 10px 12px;
+    border: 1px solid var(--caidel-border);
+    border-radius: var(--caidel-r-sm);
+    max-width: 480px;
+    background: var(--caidel-surface);
+}
+
+.caidel-scope__terms[disabled] {
+    opacity: 0.45;
+}
+
+/* The preference form's second category list: which categories to favour. */
+.caidel-preference__targets {
+    margin-top: 8px;
+    padding: 10px 12px;
+    border: 1px solid var(--caidel-border);
+    border-radius: var(--caidel-r-sm);
+    max-width: 480px;
+    background: var(--caidel-surface);
+}
+
+.caidel-preference__targets[disabled] {
+    display: none;
+}
+
+.caidel-scope__checklist {
+    max-height: 220px;
+    overflow-y: auto;
+    margin: 0;
+}
+
+.caidel-scope__checklist ul.children {
+    margin-left: 18px;
+}
+
+/* --- Automations: one form per catalogue entry ----------------------------- */
+
+.caidel-automation {
+    padding: 14px 0;
+    border-top: 1px solid var(--caidel-border);
+}
+
+.caidel-automation__head {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+}
+
+.caidel-automation__head .caidel-toggle {
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.caidel-automation__body {
+    margin: 10px 0 0 58px;
+    display: grid;
+    gap: 8px;
+    max-width: 640px;
+}
+
+.caidel-automation__mode select {
+    display: block;
+    margin-top: 4px;
+}
+
+.caidel-automation__instructions textarea {
+    margin-top: 4px;
+    width: 100%;
+}
+
+.caidel-automation button[type="submit"] {
+    justify-self: start;
+}
+
+/* --- The merchant's own agents: the same shape as an automation, plus a form */
+
+.caidel-agent {
+    padding: 14px 0;
+    border-top: 1px solid var(--caidel-border);
+}
+
+.caidel-agent-form .caidel-automation__body {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+    max-width: none;
+}
+
+.caidel-agent-form .caidel-automation__instructions,
+.caidel-agent-form .caidel-agent__actions,
+.caidel-agent-form .caidel-automation__body > label:first-child {
+    grid-column: 1 / -1;
+}
+
+.caidel-agent--new {
+    padding: 0;
+    border: 1px dashed var(--caidel-border-strong);
+    border-radius: var(--caidel-r-md);
+    margin-top: 12px;
+}
+
+.caidel-agent--new > summary {
+    cursor: pointer;
+    padding: 12px 14px;
+    color: var(--caidel-accent);
+    font-weight: 600;
+    list-style: none;
+}
+
+.caidel-agent--new > summary::-webkit-details-marker {
+    display: none;
+}
+
+.caidel-agent--new > summary::before {
+    content: "+";
+    display: inline-block;
+    width: 18px;
+    font-size: 16px;
+    line-height: 1;
+}
+
+.caidel-agent--new .caidel-automation__body {
+    margin: 0 14px 14px;
+}
+
+.caidel-agent__groups {
+    border: 0;
+    padding: 0;
+    margin: 0;
+}
+
+.caidel-agent__groups legend {
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.caidel-agent__groups label {
+    display: block;
+    margin: 2px 0;
+}
+
+.caidel-agent__weekday {
+    margin-left: 6px;
+}
+
+.caidel-agent__actions {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    margin: 0;
+}
+
+.caidel-agent__delete {
+    color: var(--caidel-danger);
+}
+
+/* --- Vocabulary: one row per word, its variants as chips, the merchant's term */
+
+.caidel-vocab {
+    padding: 14px 0;
+    border-top: 1px solid var(--caidel-border);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 8px 20px;
+}
+
+.caidel-vocab:first-child {
+    border-top: 0;
+    padding-top: 0;
+}
+
+.caidel-vocab__head {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.caidel-vocab__label {
+    font-size: var(--caidel-fs-md);
+    font-weight: 600;
+}
+
+.caidel-vocab__chips {
+    margin: 6px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.caidel-vocab__chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 10px;
+    border-radius: var(--caidel-r-pill);
+    background: var(--caidel-surface-2);
+    border: 1px solid var(--caidel-border);
+    font-size: var(--caidel-fs-sm);
+}
+
+.caidel-vocab__chip--agent {
+    background: var(--caidel-accent-soft);
+    border-color: var(--caidel-accent-tint);
+    color: var(--caidel-accent-strong);
+}
+
+/* The × on a chip: take this phrase out of the group. */
+.caidel-vocab__drop {
+    border: 0;
+    background: none;
+    padding: 0 0 0 6px;
+    margin: 0;
+    color: var(--caidel-muted);
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1;
+}
+
+.caidel-vocab__drop:hover {
+    color: var(--caidel-danger);
+}
+
+.caidel-vocab__meta {
+    margin: 6px 0 0;
+    font-size: var(--caidel-fs-sm);
+    color: var(--caidel-muted);
+}
+
+.caidel-vocab__split {
+    display: inline-block;
+    width: 80px;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--caidel-accent-tint);
+    overflow: hidden;
+    vertical-align: middle;
+    margin: 0 4px;
+}
+
+.caidel-vocab__split span {
+    display: block;
+    height: 100%;
+    background: var(--caidel-accent);
+}
+
+.caidel-vocab__decide {
+    display: grid;
+    gap: 6px;
+    align-content: start;
+}
+
+.caidel-vocab__decide input[type="text"] {
+    width: 100%;
+}
+
+.caidel-vocab__actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.caidel-vocab__status--confirmed {
+    background: var(--caidel-success-soft);
+    color: var(--caidel-success);
+}
+
+.caidel-vocab__status--ignored {
+    opacity: 0.7;
+}
+
+.caidel-vocab-howto__steps {
+    margin: 12px 0 8px 20px;
+    max-width: 720px;
+}
+
+.caidel-vocab-howto__steps li {
+    margin-bottom: 8px;
+}
+
+/* --- Reports on the Dashboard: what the agents wrote, newest first --------- */
+
+.caidel-report {
+    padding: 12px 0;
+    border-top: 1px solid var(--caidel-border);
+}
+
+.caidel-report:first-of-type {
+    border-top: 0;
+    padding-top: 0;
+}
+
+.caidel-report__head {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+}
+
+.caidel-report__body {
+    max-width: 760px;
+    line-height: 1.5;
+}
+
+.caidel-report__body p,
+.caidel-report__body ul,
+.caidel-report__body ol {
+    margin: 0 0 8px;
+}
+
+.caidel-report__body ul {
+    list-style: disc;
+    padding-left: 22px;
+}
+
+.caidel-report__body ol {
+    list-style: decimal;
+    padding-left: 22px;
+}
+
+.caidel-report__body table {
+    border-collapse: collapse;
+    font-size: var(--caidel-fs-base);
+}
+
+.caidel-report__body th,
+.caidel-report__body td {
+    padding: 4px 8px;
+    border: 1px solid var(--caidel-border);
+    text-align: left;
+    vertical-align: top;
+}
+
+.caidel-report__body h3,
+.caidel-report__body h4,
+.caidel-report__body h5,
+.caidel-report__body h6 {
+    margin: 10px 0 4px;
+    font-size: var(--caidel-fs-md);
+}
+
+/* --- Suggestions: one card per product, decisions at the foot -------------- */
+
+.caidel-section-title {
+    margin: 24px 0 8px;
+    font-size: var(--caidel-fs-lg);
+    font-weight: 600;
+}
+
+.caidel-suggestion .caidel-card-body {
+    padding: 14px 20px;
+}
+
+.caidel-suggestion__head {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: baseline;
+    flex-wrap: wrap;
+}
+
+.caidel-suggestion__name {
+    font-size: var(--caidel-fs-md);
+}
+
+.caidel-suggestion__field {
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    margin-left: 8px;
+    padding: 0 8px;
+    border-radius: var(--caidel-r-pill);
+    background: var(--caidel-surface-2);
+    color: var(--caidel-muted);
+    font-size: var(--caidel-fs-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.caidel-suggestion__meta {
+    color: var(--caidel-muted);
+    font-size: var(--caidel-fs-sm);
+}
+
+.caidel-suggestion__impact {
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    margin-left: 10px;
+    padding: 0 8px;
+    border-radius: var(--caidel-r-pill);
+    background: var(--caidel-accent-soft);
+    color: var(--caidel-accent-strong);
+    font-size: var(--caidel-fs-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.caidel-suggestion__terms {
+    margin: 10px 0 0;
+}
+
+.caidel-suggestion__terms code {
+    display: inline-block;
+    margin: 2px 4px 2px 0;
+    padding: 1px 8px;
+    border-radius: var(--caidel-r-pill);
+    background: var(--caidel-accent-soft);
+    color: var(--caidel-accent-strong);
+    font-family: var(--caidel-mono);
+    font-size: var(--caidel-fs-sm);
+}
+
+.caidel-suggestion__withheld {
+    margin: 10px 0 0;
+    padding: 8px 12px;
+    background: var(--caidel-danger-soft);
+    border-left: 3px solid var(--caidel-danger);
+    border-radius: var(--caidel-r-sm);
+}
+
+.caidel-suggestion__details {
+    margin-top: 12px;
+}
+
+.caidel-suggestion__details summary {
+    cursor: pointer;
+    color: var(--caidel-accent);
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 0;
+}
+
+.caidel-suggestion__details summary::-webkit-details-marker {
+    display: none;
+}
+
+.caidel-suggestion__details[open] summary .caidel-more__chevron {
+    transform: rotate(90deg);
+}
+
+.caidel-suggestion__details h4 {
+    margin: 14px 0 6px;
+}
+
+.caidel-suggestion__details table.diff {
+    width: 100%;
+}
+
+.caidel-suggestion__decide {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--caidel-border);
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.caidel-suggestion__modify,
+.caidel-suggestion__deny {
+    margin-top: 12px;
+}
+
+.caidel-suggestion__deny input {
+    margin-right: 8px;
+    max-width: 100%;
+}
+
+.caidel-suggestion--decided {
+    opacity: 0.55;
+}
+
+.caidel-suggestion--applied .caidel-suggestion__meta {
+    color: var(--caidel-text);
+}
+
+/* --- Overview: numbers with their caveats attached ------------------------- */
+
+.caidel-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 18px 24px;
+    margin: 0;
+    list-style: none;
+}
+
+.caidel-stat {
+    margin: 0;
+}
+
+.caidel-stat__value {
+    display: block;
+    font-size: var(--caidel-fs-2xl);
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--caidel-text);
+    font-variant-numeric: tabular-nums;
+}
+
+.caidel-stat__label {
+    display: block;
+    margin-top: 4px;
+    font-weight: 600;
+    font-size: var(--caidel-fs-base);
+}
+
+/* The caveat is part of the number, not a footnote: small, but never hidden
+   behind a toggle and never further away than the figure it qualifies. */
+.caidel-stat__note {
+    display: block;
+    margin-top: 4px;
+    color: var(--caidel-muted);
+    font-size: var(--caidel-fs-sm);
+    line-height: 1.4;
+}
+
+.caidel-kpis {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin: 0 0 20px;
+}
+
+.caidel-kpis .caidel-stat {
+    background: var(--caidel-surface);
+    border: 1px solid var(--caidel-border);
+    border-radius: var(--caidel-r-lg);
+    box-shadow: var(--caidel-sh-1);
+    padding: 16px 18px;
+}
+
+.caidel-highlights {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+}
+
+.caidel-highlights > * {
+    background: var(--caidel-surface-2);
+    border-radius: var(--caidel-r-md);
+    padding: 12px 14px;
+}
+
+.caidel-highlights h4 {
+    margin: 0 0 6px;
+}
+
+.caidel-facts {
+    margin: 0;
+    padding-left: 18px;
+    list-style: disc;
+}
+
+.caidel-facts li {
+    margin: 0 0 10px;
+    max-width: 78ch;
+}
+
+/* --- Dashboard: the period line and in-card table filters ----------------- */
+
+/* The period governs the whole tab, so it is a line above everything rather
+   than a card beside the others. */
+.caidel-period-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 16px 0 12px;
+}
+
+.caidel-period-bar label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+}
+
+.caidel-period-bar select {
+    font-weight: 400;
+}
+
+.caidel-table-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px 16px;
+}
+
+.caidel-table-filter label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-weight: 600;
+    font-size: var(--caidel-fs-sm);
+}
+
+.caidel-table-filter input,
+.caidel-table-filter select {
+    font-weight: 400;
+}
+
+/* --- Dashboard: "From your agents" ---------------------------------------- */
+
+.caidel-agent-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 12px;
+    margin: 0;
+    list-style: none;
+}
+
+.caidel-agent-card {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 14px 16px;
+    background: var(--caidel-surface-2);
+    border: 1px solid var(--caidel-border);
+    border-radius: var(--caidel-r-md);
+}
+
+.caidel-agent-card__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.caidel-agent-card__does {
+    margin: 8px 0 0;
+    font-size: var(--caidel-fs-sm);
+    line-height: 1.45;
+}
+
+.caidel-agent-card .caidel-helper-text {
+    margin: 6px 0 0;
+}
+
+/* Pinned to the bottom so the buttons line up however long the text is. */
+.caidel-agent-card__actions {
+    margin: auto 0 0;
+    padding-top: 10px;
+}
+
+/* --- Dashboard: a page on its way ------------------------------------------ */
+
+/* Every filter and tab on the Dashboard is a full page load, and on a slow
+   host the old page sits there unchanged long enough to look like the click
+   did nothing. A bar along the top and a dimmed page say it was heard. */
+.caidel-wrap.is-loading::before {
+    content: "";
+    position: fixed;
+    top: 32px;
+    left: 0;
+    z-index: 99999;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--caidel-accent), transparent);
+    background-size: 50% 100%;
+    background-repeat: no-repeat;
+    animation: caidel-loading 1.1s ease-in-out infinite;
+}
+
+.caidel-wrap.is-loading > :not(.caidel-header):not(.caidel-tabs) {
+    opacity: 0.5;
+    transition: opacity 0.15s ease 0.1s;
+    pointer-events: none;
+}
+
+@keyframes caidel-loading {
+    from {
+        background-position: -50% 0;
+    }
+
+    to {
+        background-position: 150% 0;
+    }
+}
+
+@media screen and (max-width: 782px) {
+    .caidel-wrap.is-loading::before {
+        top: 46px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .caidel-wrap.is-loading::before {
+        animation: none;
+        background: var(--caidel-accent);
+    }
+}
+
+/* --- Query Viewer tab: one row per question asked -------------------------- */
+
+.caidel-viewer-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 12px 16px;
+    align-items: end;
+}
+
+.caidel-viewer-filter-grid label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-weight: 600;
+    font-size: var(--caidel-fs-sm);
+}
+
+.caidel-viewer-filter-grid input,
+.caidel-viewer-filter-grid select {
+    font-weight: 400;
+}
+
+/* "Asked before": the field reads "Now" while it is empty, so the merchant
+   sees the default where the value would be instead of in a sentence below.
+   The native segments stay in the field, made transparent, so a click still
+   lands on them and typing shows them again. */
+.caidel-datetime {
+    position: relative;
+    display: block;
+}
+
+.caidel-datetime input {
+    width: 100%;
+    padding-right: 28px;
+}
+
+.caidel-datetime.is-empty input {
+    color: transparent;
+}
+
+.caidel-datetime.is-empty input::-webkit-datetime-edit {
+    color: transparent;
+}
+
+.caidel-datetime__now {
+    display: none;
+    position: absolute;
+    left: 9px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-weight: 400;
+    color: var(--caidel-text);
+    pointer-events: none;
+}
+
+.caidel-datetime.is-empty .caidel-datetime__now {
+    display: block;
+}
+
+.caidel-datetime .caidel-viewer-now {
+    position: absolute;
+    right: 32px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 16px;
+    line-height: 1;
+    text-decoration: none;
+    color: var(--caidel-muted);
+}
+
+.caidel-datetime.is-empty .caidel-viewer-now {
+    display: none;
+}
+
+.caidel-viewer-scroll {
+    overflow-x: auto;
+}
+
+.caidel-viewer-table {
+    font-size: var(--caidel-fs-sm);
+}
+
+.caidel-wrap .caidel-viewer-table th,
+.caidel-wrap .caidel-viewer-table td {
+    padding: 8px 10px;
+    vertical-align: top;
+}
+
+/* --- Query Viewer: the answer panel.
+   Follows the storefront chat panel's is-open convention so there is one way a
+   panel opens in this plugin, not two. */
+
+.caidel-answer-view {
+    cursor: pointer;
+}
+
+.caidel-panel {
+    position: fixed;
+    top: 32px;
+    right: 0;
+    bottom: 0;
+    width: min(440px, 100%);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    background: var(--caidel-surface);
+    border-left: 1px solid var(--caidel-border);
+    box-shadow: var(--caidel-sh-3);
+    transform: translateX(100%);
+    transition: transform 0.18s ease-out;
+    font-family: var(--caidel-font);
+}
+
+.caidel-panel.is-open {
+    transform: translateX(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .caidel-panel {
+        transition: none;
+    }
+}
+
+.caidel-panel__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--caidel-border);
+}
+
+.caidel-panel__close {
+    font-size: 20px;
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.caidel-panel__body {
+    padding: 12px 18px 24px;
+    overflow-y: auto;
+    font-size: var(--caidel-fs-base);
+}
+
+.caidel-panel__body h4 {
+    margin: 16px 0 6px;
+}
+
+.caidel-panel__body blockquote {
+    margin: 8px 0;
+    padding-left: 10px;
+    border-left: 3px solid var(--caidel-border);
+    color: var(--caidel-text-2);
+}
+
+.caidel-panel__products {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.caidel-panel__products li {
+    margin: 0 0 4px;
+}
+
+.caidel-panel__did {
+    color: var(--caidel-success);
+}
+
+.caidel-panel__outcome {
+    margin: 12px 0 0;
+    padding: 8px 10px;
+    background: var(--caidel-surface-2);
+    border-left: 3px solid var(--caidel-border-strong);
+    border-radius: var(--caidel-r-sm);
+}
+
+/* --- Narrow screens --------------------------------------------------------- */
+
+@media (max-width: 960px) {
+    .caidel-row {
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .caidel-row-label {
+        width: auto;
+        padding-top: 0;
+    }
+
+    .caidel-acc__meta {
+        display: none;
+    }
+
+    .caidel-vocab {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .caidel-agent-form .caidel-automation__body {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* --- Support: requests, the new-request form and a thread ------------------ */
+
+.caidel-support__dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 6px;
+    border-radius: var(--caidel-r-pill);
+    background: var(--caidel-accent);
+    vertical-align: 1px;
+}
+
+.caidel-support-form textarea,
+.caidel-support-form input[type="text"],
+.caidel-support-form input[type="email"] {
+    width: 100%;
+    max-width: 640px;
+}
+
+.caidel-support__json {
+    max-width: 640px;
+    max-height: 320px;
+    margin: 4px 0 0;
+    padding: 12px;
+    overflow: auto;
+    border: 1px solid var(--caidel-border);
+    border-radius: var(--caidel-r-sm);
+    background: var(--caidel-surface-2);
+    color: var(--caidel-text-2);
+    font-family: var(--caidel-mono);
+    font-size: var(--caidel-fs-sm);
+    white-space: pre;
+}
+
+/* Unticked, the preview stays readable but reads as "not going". */
+.caidel-support-diag:has(input[type="checkbox"]:not(:checked)) .caidel-more {
+    opacity: 0.5;
+}
+
+.caidel-support__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 16px;
+    color: var(--caidel-muted);
+    font-size: var(--caidel-fs-sm);
+}
+
+.caidel-support__messages {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.caidel-support__message {
+    margin: 0;
+    padding: 12px 16px;
+    border: 1px solid var(--caidel-border);
+    border-radius: var(--caidel-r-md);
+    background: var(--caidel-surface-2);
+}
+
+.caidel-support__message--staff {
+    border-color: var(--caidel-accent-tint);
+    background: var(--caidel-accent-soft);
+}
+
+.caidel-support__message--system {
+    border-style: dashed;
+    background: var(--caidel-surface);
+    color: var(--caidel-muted);
+}
+
+.caidel-support__message-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 6px;
+    color: var(--caidel-muted);
+    font-size: var(--caidel-fs-sm);
+}
+
+.caidel-support__message-head strong {
+    color: var(--caidel-text);
+}
+
+.caidel-support__body {
+    overflow-wrap: anywhere;
+}
+
+.caidel-support__body > :first-child {
+    margin-top: 0;
+}
+
+.caidel-support__body > :last-child {
+    margin-bottom: 0;
+}
+
+/* On a narrow screen a 440px drawer is most of the window, so it takes all of
+   it rather than leaving an unusable sliver of table beside itself. */
+@media screen and (max-width: 782px) {
+    .caidel-panel {
+        top: 46px;
+        width: 100%;
+    }
+
+    .caidel-header {
+        flex-wrap: wrap;
+    }
+
+    .caidel-header__actions {
+        margin-left: 0;
+        width: 100%;
+    }
 }

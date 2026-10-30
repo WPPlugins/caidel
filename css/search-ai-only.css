@@ -1,9 +1,0 @@
-.woocommerce-ordering,
-.woocommerce-result-count,
-ul.products,
-nav.woocommerce-pagination,
-.woocommerce-pagination,
-.search-results article,
-.search-results .navigation.pagination {
-    display: none !important;
-}

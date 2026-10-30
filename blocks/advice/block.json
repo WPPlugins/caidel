@@ -1,0 +1,25 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "caidel/advice",
+	"title": "CAIDEL Product Finder",
+	"category": "woocommerce",
+	"icon": "search",
+	"description": "A search box that answers in plain language. Shoppers describe what they need and get products with a reason for each, on the same page.",
+	"keywords": [ "search", "ai", "assistant", "product", "finder" ],
+	"textdomain": "caidel",
+	"supports": {
+		"html": false,
+		"align": [ "wide", "full" ],
+		"spacing": { "margin": true, "padding": true }
+	},
+	"attributes": {
+		"heading": { "type": "string", "default": "" },
+		"placeholder": { "type": "string", "default": "" },
+		"buttonLabel": { "type": "string", "default": "" },
+		"limit": { "type": "number", "default": 3 },
+		"suggestions": { "type": "string", "default": "" }
+	},
+	"editorScript": "file:./editor.js",
+	"style": "file:./style.css"
+}

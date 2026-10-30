@@ -1,0 +1,165 @@
+/**
+ * Product finder.
+ *
+ * Deliberately unopinionated: colours, fonts and buttons inherit from the theme,
+ * because this block sits inside a merchant's storefront and a block that brings
+ * its own palette looks like an advert for someone else. Only layout is set here.
+ */
+
+.caidel-finder {
+	margin-block: 1.5em;
+}
+
+.caidel-finder__title {
+	margin: 0 0 0.6em;
+}
+
+.caidel-finder__form {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5em;
+	align-items: stretch;
+}
+
+.caidel-finder__input {
+	flex: 1 1 18em;
+	min-width: 0;
+	padding: 0.7em 0.9em;
+	font-size: 1rem;
+}
+
+.caidel-finder__submit {
+	flex: 0 0 auto;
+	cursor: pointer;
+}
+
+.caidel-finder__chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4em;
+	align-items: center;
+	margin: 0.7em 0 0;
+	font-size: 0.85em;
+}
+
+.caidel-finder__chips-label {
+	opacity: 0.7;
+}
+
+.caidel-finder__chip {
+	display: inline-block;
+	padding: 0.25em 0.75em;
+	border: 1px solid currentColor;
+	border-radius: 999px;
+	line-height: 1.4;
+	text-decoration: none;
+	opacity: 0.75;
+}
+
+.caidel-finder__chip:hover,
+.caidel-finder__chip:focus {
+	opacity: 1;
+}
+
+.caidel-finder__results {
+	margin-top: 1.2em;
+}
+
+.caidel-finder__status,
+.caidel-finder__empty {
+	margin: 0;
+	opacity: 0.75;
+}
+
+.caidel-finder__summary {
+	margin: 0 0 1em;
+	font-size: 1.05em;
+	line-height: 1.5;
+}
+
+/* The shop's ranking preference changed this order: said, not hidden. */
+.caidel-finder__steering {
+	margin: -0.4em 0 1em;
+	font-size: 0.85em;
+	opacity: 0.75;
+}
+
+.caidel-finder__list {
+	display: grid;
+	grid-template-columns: repeat( auto-fill, minmax( 15em, 1fr ) );
+	gap: 1.2em;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.caidel-finder__card {
+	display: flex;
+	flex-direction: column;
+	gap: 0.6em;
+	margin: 0;
+}
+
+.caidel-finder__thumb img {
+	display: block;
+	width: 100%;
+	height: auto;
+	border-radius: 4px;
+}
+
+.caidel-finder__body {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25em;
+}
+
+.caidel-finder__name {
+	font-weight: 600;
+	text-decoration: none;
+	line-height: 1.3;
+}
+
+.caidel-finder__meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.6em;
+	margin: 0;
+	font-size: 0.9em;
+}
+
+.caidel-finder__stock {
+	opacity: 0.7;
+}
+
+/* The one thing here that must not be muted. Colour is the theme's own error
+   token where it defines one, and a readable fallback where it does not. */
+.caidel-finder__warning {
+	margin: 0;
+	font-size: 0.9em;
+	line-height: 1.45;
+	font-weight: 600;
+	color: var( --wp--preset--color--vivid-red, #a1260d );
+}
+
+.caidel-finder__reason {
+	margin: 0;
+	font-size: 0.9em;
+	line-height: 1.45;
+	opacity: 0.85;
+}
+
+/* One column on narrow screens: a shopper on a phone reads a list, not a grid. */
+@media ( max-width: 480px ) {
+	.caidel-finder__list {
+		grid-template-columns: 1fr;
+	}
+
+	.caidel-finder__card {
+		flex-direction: row;
+		gap: 0.8em;
+	}
+
+	.caidel-finder__thumb {
+		flex: 0 0 5.5em;
+	}
+}
