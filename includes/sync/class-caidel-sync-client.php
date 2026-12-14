@@ -82,7 +82,37 @@ final class Caidel_Sync_Client {
 				'mode'        => $mode,
 				'kinds'       => array_values( $kinds ),
 				'environment' => self::environment(),
+				'syncReport'  => self::sync_report(),
 			)
+		);
+	}
+
+	/**
+	 * The shop's own view of its sync, for the staff console.
+	 *
+	 * Only the shop knows what is still queued, whether its scheduled tasks
+	 * run, and which runs failed before reaching CAIDEL. Rides along with the
+	 * session like `environment`; a server that does not read it ignores it.
+	 *
+	 * @return array
+	 */
+	public static function sync_report() {
+		if ( ! class_exists( 'Caidel_Sync_Outbox' ) ) {
+			return array();
+		}
+
+		$status = Caidel_Sync_Outbox::status();
+		$next   = wp_next_scheduled( Caidel_Sync_Outbox::CRON_HOOK );
+
+		return array(
+			'queued'       => isset( $status['queued'] ) ? (int) $status['queued'] : 0,
+			'parked'       => isset( $status['parked'] ) ? (int) $status['parked'] : 0,
+			'lastOk'       => ! empty( $status['last_ok'] ) ? gmdate( 'c', (int) $status['last_ok'] ) : '',
+			'lastError'    => isset( $status['last_error'] ) ? (string) $status['last_error'] : '',
+			'cronDisabled' => defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON,
+			'cronNext'     => $next ? gmdate( 'c', (int) $next ) : '',
+			'fullSync'     => Caidel_Sync_Outbox::progress(),
+			'recent'       => array_slice( Caidel_Sync_Outbox::history(), 0, 10 ),
 		);
 	}
 

@@ -61,6 +61,7 @@ final class Caidel_Sync_Signup {
 		add_action( 'wp_ajax_caidel_unpair', array( __CLASS__, 'ajax_unpair' ) );
 		add_action( 'wp_ajax_caidel_resync', array( __CLASS__, 'ajax_resync' ) );
 		add_action( 'wp_ajax_caidel_reconcile', array( __CLASS__, 'ajax_reconcile' ) );
+		add_action( 'wp_ajax_caidel_sync_step', array( __CLASS__, 'ajax_sync_step' ) );
 		add_action( 'admin_notices', array( __CLASS__, 'render_notices' ) );
 
 		// Every client derives the shop's identity through this filter. Once a
@@ -300,7 +301,52 @@ final class Caidel_Sync_Signup {
 			array(
 				'queued'  => $queued,
 				/* translators: %s: number of records. */
-				'message' => sprintf( __( '%s records queued. They go out on the next sync run.', 'caidel' ), number_format_i18n( $queued ) ),
+				'message' => sprintf( __( '%s records queued. Sending them now.', 'caidel' ), number_format_i18n( $queued ) ),
+			)
+		);
+	}
+
+	/**
+	 * Send the next part of what is waiting, for the Settings screen.
+	 *
+	 * The screen calls this in a loop while it is open, so a shop whose
+	 * scheduled tasks never run still gets its catalogue sent, and the
+	 * merchant sees how far it is rather than a promise of "the next run".
+	 */
+	public static function ajax_sync_step() {
+		check_ajax_referer( self::NONCE, 'nonce' );
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'You do not have permission to do this.', 'caidel' ) ), 403 );
+		}
+
+		if ( ! self::is_connected() ) {
+			wp_send_json_error( array( 'message' => __( 'This shop is not connected to CAIDEL.', 'caidel' ) ) );
+		}
+
+		$manual = ! empty( $_POST['manual'] ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Checked above.
+
+		// A merchant pressing "Send now" means now: forget every backoff.
+		if ( $manual ) {
+			Caidel_Sync_Outbox::retry_now();
+		}
+
+		// One batch per request, so the progress bar moves as the work does.
+		$result  = Caidel_Sync_Outbox::run( $manual ? 'manual' : 'screen', 1 );
+		$records = isset( $result['records'] ) && is_array( $result['records'] ) ? $result['records'] : array();
+		$busy    = isset( $result['skipped'] ) && 'busy' === $result['skipped'];
+		$status  = Caidel_Sync_Outbox::status();
+
+		wp_send_json_success(
+			array(
+				'progress' => Caidel_Sync_Outbox::progress(),
+				'queued'   => isset( $status['queued'] ) ? (int) $status['queued'] : 0,
+				'busy'     => $busy,
+				'more'     => $busy || ! empty( $records['more'] ),
+				'done'     => ! empty( $records['done'] ),
+				'sent'     => isset( $records['sent'] ) ? (int) $records['sent'] : 0,
+				'error'    => isset( $records['error'] ) ? (string) $records['error'] : '',
+				'waiting'  => isset( $records['waiting'] ) ? (int) $records['waiting'] : 0,
 			)
 		);
 	}

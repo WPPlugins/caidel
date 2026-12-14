@@ -436,6 +436,14 @@ trait Caidel_Admin_Trait {
 					'unpaired'           => __( 'Disconnected and erased. Kept: your account, subscription and usage, this domain\'s trial dates, and your support conversations.', 'caidel' ),
 					'confirmErase'       => __( 'This removes CAIDEL\'s copy of this shop\'s catalogue, the questions shoppers asked, the analytics, the AI Operator\'s data and the vocabulary. Kept: your account, subscription and usage; this domain\'s trial dates, so connecting again resumes the same trial rather than starting a new one; and your support conversations. Continue?', 'caidel' ),
 					'resyncing'          => __( 'Sending the whole catalogue again…', 'caidel' ),
+					/* translators: 1: records sent, 2: records in total. */
+					'syncProgress'       => __( 'Sending your catalogue to CAIDEL: %1$s of %2$s.', 'caidel' ),
+					'syncChanges'        => __( 'Sending changes to CAIDEL…', 'caidel' ),
+					'syncBusy'           => __( 'Another sync is running; following its progress…', 'caidel' ),
+					'syncDone'           => __( 'Sync complete. Everything is with CAIDEL.', 'caidel' ),
+					/* translators: %s: time of the next attempt. */
+					'syncWaiting'        => __( 'Paused after an error; next try at %s. Press "Send now" to try again now.', 'caidel' ),
+					'syncFailed'         => __( 'Sync failed:', 'caidel' ),
 					'noChanges'          => __( 'No unsaved changes.', 'caidel' ),
 					/* translators: %s: the cards with unsaved changes, comma separated. */
 					'unsavedIn'          => __( 'Unsaved changes in: %s', 'caidel' ),
@@ -853,6 +861,109 @@ trait Caidel_Admin_Trait {
 										}
 										?>
 									</p>
+									<?php
+									$caidel_progress  = Caidel_Sync_Outbox::progress();
+									$caidel_history   = Caidel_Sync_Outbox::history();
+									$caidel_not_sent  = Caidel_Sync_Outbox::not_sent();
+									$caidel_cron_off  = defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON;
+									$caidel_next      = wp_next_scheduled( Caidel_Sync_Outbox::CRON_HOOK );
+									$caidel_cron_late = ! $caidel_cron_off && $caidel_next && $caidel_next < time() - 900;
+									$caidel_waiting   = ! empty( $sync['queued'] ) || $caidel_progress['running'];
+									$caidel_triggers  = array(
+										'manual'     => __( 'You, from this screen', 'caidel' ),
+										'screen'     => __( 'This screen', 'caidel' ),
+										'cron'       => __( 'Scheduled task', 'caidel' ),
+										'background' => __( 'After a page visit', 'caidel' ),
+									);
+									?>
+									<div id="caidel-sync-panel" class="caidel-sync-panel" data-autostart="<?php echo $caidel_waiting ? '1' : '0'; ?>">
+										<div class="caidel-sync-progress"<?php echo $caidel_progress['running'] ? '' : ' hidden'; ?>>
+											<div class="caidel-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?php echo esc_attr( $caidel_progress['percent'] ); ?>">
+												<span class="caidel-progress-fill" style="width: <?php echo esc_attr( $caidel_progress['percent'] ); ?>%"></span>
+											</div>
+											<p class="caidel-helper-text caidel-mt-0" id="caidel-sync-progress-text" aria-live="polite">
+												<?php
+												printf(
+													/* translators: 1: records sent, 2: records in total. */
+													esc_html__( 'Sending your catalogue to CAIDEL: %1$s of %2$s.', 'caidel' ),
+													esc_html( number_format_i18n( $caidel_progress['done'] ) ),
+													esc_html( number_format_i18n( $caidel_progress['total'] ) )
+												);
+												?>
+											</p>
+										</div>
+										<?php if ( $caidel_waiting ) : ?>
+											<p class="caidel-mt-8"><button type="button" class="button button-primary" id="caidel-sync-now"><?php esc_html_e( 'Send now', 'caidel' ); ?></button></p>
+										<?php endif; ?>
+										<?php if ( $caidel_cron_off || $caidel_cron_late ) : ?>
+											<p class="caidel-helper-text">
+												<?php
+												if ( $caidel_cron_off ) {
+													esc_html_e( 'WordPress\'s scheduled tasks are switched off on this site (DISABLE_WP_CRON). If your host does not run them for you, CAIDEL sends changes itself: while this screen is open, and after visits to your site.', 'caidel' );
+												} else {
+													esc_html_e( 'WordPress\'s scheduled tasks do not seem to run on this site: the hourly sync is overdue. CAIDEL sends changes itself while this screen is open and after visits to your site; your host can make scheduled tasks reliable.', 'caidel' );
+												}
+												?>
+											</p>
+										<?php endif; ?>
+										<?php if ( $caidel_not_sent ) : ?>
+											<p class="caidel-helper-text caidel-error"><?php esc_html_e( 'Could not be sent after several tries ("Send now" tries them again):', 'caidel' ); ?></p>
+											<ul class="caidel-sync-not-sent">
+												<?php foreach ( $caidel_not_sent as $caidel_item ) : ?>
+													<li>
+														<?php if ( '' !== $caidel_item['link'] ) : ?>
+															<a href="<?php echo esc_url( $caidel_item['link'] ); ?>"><?php echo esc_html( $caidel_item['label'] ); ?></a>
+														<?php else : ?>
+															<?php echo esc_html( $caidel_item['label'] ); ?>
+														<?php endif; ?>
+														<span class="caidel-helper-text">(<?php echo esc_html( $caidel_item['kind'] ); ?>) <?php echo esc_html( $caidel_item['error'] ); ?></span>
+													</li>
+												<?php endforeach; ?>
+											</ul>
+										<?php endif; ?>
+										<?php if ( $caidel_history ) : ?>
+											<details class="caidel-sync-history caidel-mt-8"<?php echo ! empty( $caidel_history[0]['error'] ) ? ' open' : ''; ?>>
+												<summary><?php esc_html_e( 'Recent syncs', 'caidel' ); ?></summary>
+												<table class="widefat striped caidel-mt-8">
+													<thead>
+														<tr>
+															<th><?php esc_html_e( 'When', 'caidel' ); ?></th>
+															<th><?php esc_html_e( 'What', 'caidel' ); ?></th>
+															<th><?php esc_html_e( 'Started by', 'caidel' ); ?></th>
+															<th><?php esc_html_e( 'Sent', 'caidel' ); ?></th>
+															<th><?php esc_html_e( 'Result', 'caidel' ); ?></th>
+														</tr>
+													</thead>
+													<tbody>
+														<?php foreach ( $caidel_history as $caidel_entry ) : ?>
+															<tr>
+																<td><?php echo esc_html( get_date_from_gmt( gmdate( 'Y-m-d H:i:s', (int) $caidel_entry['at'] ), 'Y-m-d H:i' ) ); ?></td>
+																<td><?php echo 'full' === $caidel_entry['mode'] ? esc_html__( 'Whole catalogue', 'caidel' ) : esc_html__( 'Changes', 'caidel' ); ?></td>
+																<td><?php echo esc_html( isset( $caidel_triggers[ $caidel_entry['trigger'] ] ) ? $caidel_triggers[ $caidel_entry['trigger'] ] : $caidel_entry['trigger'] ); ?></td>
+																<td><?php echo esc_html( number_format_i18n( (int) $caidel_entry['sent'] ) ); ?></td>
+																<td>
+																	<?php if ( '' === $caidel_entry['error'] ) : ?>
+																		<span class="caidel-ok"><?php esc_html_e( 'Done', 'caidel' ); ?></span>
+																	<?php else : ?>
+																		<span class="caidel-error">
+																			<?php
+																			echo esc_html( $caidel_entry['error'] );
+
+																			if ( (int) $caidel_entry['repeat'] > 1 ) {
+																				/* translators: %s: how many times in a row. */
+																				echo ' ' . esc_html( sprintf( __( '(%s times in a row)', 'caidel' ), number_format_i18n( (int) $caidel_entry['repeat'] ) ) );
+																			}
+																			?>
+																		</span>
+																	<?php endif; ?>
+																</td>
+															</tr>
+														<?php endforeach; ?>
+													</tbody>
+												</table>
+											</details>
+										<?php endif; ?>
+									</div>
 									<p class="caidel-mt-8">
 										<button type="button" class="button" id="caidel-reconcile"><?php esc_html_e( 'Check now', 'caidel' ); ?></button>
 										<button type="button" class="button" id="caidel-resync"><?php esc_html_e( 'Send everything again', 'caidel' ); ?></button>

@@ -2,9 +2,9 @@
 Contributors: hadadian
 Tags: agentic commerce, ai agents, ai shopping assistant, ai search, woocommerce
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.0.0
+Stable tag: 2.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -206,11 +206,21 @@ Once your shop is connected, open `CAIDEL > Support` and press "New request". Yo
 
 == Upgrade Notice ==
 
+= 2.0.1 =
+Your catalogue now reaches CAIDEL even when WordPress's scheduled tasks don't run, and Settings shows the sync's progress and history.
+
 = 2.0.0 =
 Major update. The old embedded assistant and its block are removed; use the new shop assistant or Product Finder block. CAIDEL now has its own menu and connects in one click.
 
 
 == Changelog ==
+
+= 2.0.1 =
+* Fixed: on sites where WordPress's scheduled tasks don't run (DISABLE_WP_CRON without a server cron, or a blocked loopback), the catalogue was queued but never sent. It is now sent from the Settings screen while it is open, by the scheduled task when it runs, and after page visits on hosts that allow it.
+* New: Settings shows a progress bar while the catalogue is sent, and a "Send now" button.
+* New: Recent syncs: when each sync ran, what started it, how much it sent, and why it failed if it did.
+* New: changes that could not be sent after several tries are listed by name, with the reason.
+* Changed: a large catalogue is sent in parts across several requests and resumes where it stopped, instead of all in one request.
 
 = 2.0.0 =
 * New: everything is managed inside WordPress, from a CAIDEL menu with Dashboard, AI Operator, Vocabulary, Suggestions, Agents, Support and Settings. The Plugins screen links to the Dashboard rather than an external site.

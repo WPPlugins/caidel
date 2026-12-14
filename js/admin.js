@@ -319,6 +319,109 @@
             signupAction('caidel_resync', $(this), caidelAdmin.i18n.resyncing, '');
         });
 
+        // Sync from the screen: each request sends for about ten seconds and
+        // reports how far the run is; the loop continues while there is more.
+        // A shop whose scheduled tasks never run still gets its catalogue sent.
+        var $syncPanel = $('#caidel-sync-panel');
+        var syncing = false;
+        var syncNoReply = 0;
+
+        function syncFormat(template, a, b) {
+            return String(template).replace('%1$s', a).replace('%2$s', b).replace('%s', a);
+        }
+
+        function syncShow(data) {
+            var p = data.progress || {};
+            var $progress = $syncPanel.find('.caidel-sync-progress');
+            if (p.running) {
+                $progress.prop('hidden', false);
+                $progress.find('.caidel-progress-fill').css('width', (p.percent || 0) + '%');
+                $progress.find('[role="progressbar"]').attr('aria-valuenow', p.percent || 0);
+                $('#caidel-sync-progress-text').text(syncFormat(caidelAdmin.i18n.syncProgress, Number(p.done || 0).toLocaleString(), Number(p.total || 0).toLocaleString()));
+            } else if (data.more) {
+                $progress.prop('hidden', true);
+                $signupStatus.text(caidelAdmin.i18n.syncChanges).removeClass('caidel-error');
+            }
+        }
+
+        function syncStep(manual) {
+            syncing = true;
+            $('#caidel-sync-now').prop('disabled', true);
+
+            $.post(caidelAdmin.ajaxUrl, { action: 'caidel_sync_step', nonce: caidelAdmin.signupNonce, manual: manual ? 1 : 0 })
+                .done(function (reply) {
+                    if (!reply || !reply.success) {
+                        syncing = false;
+                        $('#caidel-sync-now').prop('disabled', false);
+                        $signupStatus.text(caidelAdmin.i18n.failed + ' ' + ((reply && reply.data && reply.data.message) || '')).addClass('caidel-error');
+                        return;
+                    }
+
+                    var data = reply.data || {};
+                    syncNoReply = 0;
+                    syncShow(data);
+
+                    if (data.error) {
+                        syncing = false;
+                        $('#caidel-sync-now').prop('disabled', false);
+                        $signupStatus.text(caidelAdmin.i18n.syncFailed + ' ' + data.error).addClass('caidel-error');
+                        return;
+                    }
+
+                    if (data.waiting) {
+                        syncing = false;
+                        $('#caidel-sync-now').prop('disabled', false);
+                        $signupStatus.text(syncFormat(caidelAdmin.i18n.syncWaiting, new Date(data.waiting * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))).addClass('caidel-error');
+                        return;
+                    }
+
+                    if (data.busy) {
+                        $signupStatus.text(caidelAdmin.i18n.syncBusy).removeClass('caidel-error');
+                        window.setTimeout(function () { syncStep(false); }, 3000);
+                        return;
+                    }
+
+                    if (data.more) {
+                        window.setTimeout(function () { syncStep(false); }, 250);
+                        return;
+                    }
+
+                    syncing = false;
+                    if (data.done) {
+                        var $progress = $syncPanel.find('.caidel-sync-progress');
+                        $progress.find('.caidel-progress-fill').css('width', '100%');
+                        $progress.find('[role="progressbar"]').attr('aria-valuenow', 100);
+                        $('#caidel-sync-progress-text').text(syncFormat(caidelAdmin.i18n.syncProgress, Number(data.sent || 0).toLocaleString(), Number(data.sent || 0).toLocaleString()));
+                    }
+                    $signupStatus.text(caidelAdmin.i18n.syncDone).removeClass('caidel-error');
+                    window.setTimeout(function () { window.location.reload(); }, 1200);
+                })
+                .fail(function () {
+                    // A step can outlive the browser's patience on a slow
+                    // commit; the run is saved, so ask again rather than stop,
+                    // but not forever.
+                    syncNoReply += 1;
+                    if (syncNoReply > 5) {
+                        syncing = false;
+                        $('#caidel-sync-now').prop('disabled', false);
+                        $signupStatus.text(caidelAdmin.i18n.failed + ' no reply').addClass('caidel-error');
+                        return;
+                    }
+                    window.setTimeout(function () { syncStep(false); }, 5000);
+                });
+        }
+
+        $(document).on('click', '#caidel-sync-now', function (e) {
+            e.preventDefault();
+            if (!syncing) {
+                syncStep(true);
+            }
+        });
+
+        if ($syncPanel.length && '1' === String($syncPanel.data('autostart'))) {
+            syncStep(false);
+        }
+
         // Query Viewer: an empty upper bound means "up to the moment Show
         // results is pressed", and the field says "Now" while it is empty and
         // not being typed in. The × puts it back to now.

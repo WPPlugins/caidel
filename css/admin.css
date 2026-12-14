@@ -1969,3 +1969,12 @@ body.caidel-admin #wpfooter {
         width: 100%;
     }
 }
+
+/* Sync progress and history (Settings → Status). */
+.caidel-sync-panel { margin-top: 8px; }
+.caidel-progress-track { height: 10px; max-width: 520px; background: #e2e4e7; border-radius: 5px; overflow: hidden; margin: 8px 0 6px; }
+.caidel-progress-fill { display: block; height: 100%; width: 0; background: #2271b1; transition: width 0.4s ease; }
+.caidel-sync-history summary { cursor: pointer; font-weight: 600; }
+.caidel-sync-history table { max-width: 820px; }
+.caidel-sync-not-sent { margin: 4px 0 8px 18px; list-style: disc; }
+.caidel-ok { color: #007017; }

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: CAIDEL: Agentic Commerce Intelligence for WooCommerce
  * Description: Sell to customers who shop with AI. CAIDEL represents your store to your customers and the AI agents they shop with, helping them find, choose, and buy your products, and brings the customer data back to you.
- * Version: 2.0.0
+ * Version: 2.0.1
  * Author: CAIDEL
  * Author URI: https://www.caidel.com
  * Text Domain: caidel
@@ -88,7 +88,7 @@ final class Caidel_Plugin {
 	/**
 	 * Plugin version.
 	 */
-	const VERSION = '2.0.0';
+	const VERSION = '2.0.1';
 
 	/**
 	 * Instance of the plugin.

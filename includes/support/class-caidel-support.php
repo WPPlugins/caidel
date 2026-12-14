@@ -276,6 +276,10 @@ final class Caidel_Support {
 				'snapshot_pending' => ! empty( $sync['snapshot_pending'] ),
 				'failing_since'    => ! empty( $sync['failing_since'] ) ? gmdate( 'c', (int) $sync['failing_since'] ) : '',
 				'last_error'       => isset( $sync['last_error'] ) ? (string) $sync['last_error'] : '',
+				'cron_disabled'    => defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON,
+				'cron_next'        => wp_next_scheduled( Caidel_Sync_Outbox::CRON_HOOK ) ? gmdate( 'c', (int) wp_next_scheduled( Caidel_Sync_Outbox::CRON_HOOK ) ) : '',
+				'full_sync'        => Caidel_Sync_Outbox::progress(),
+				'recent'           => array_slice( Caidel_Sync_Outbox::history(), 0, 5 ),
 			),
 			'operator_enabled'    => Caidel_Operator::is_enabled(),
 		);

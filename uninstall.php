@@ -126,3 +126,7 @@ delete_option( 'caidel_operator_role_version' );
 delete_option( 'caidel_operator' );
 delete_option( 'caidel_sync_status' );
 delete_option( 'caidel_sync_snapshot' );
+delete_option( 'caidel_sync_run' );
+delete_option( 'caidel_sync_history' );
+delete_option( 'caidel_sync_lock' );
+delete_option( 'caidel_sync_kick' );

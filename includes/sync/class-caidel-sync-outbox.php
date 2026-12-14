@@ -66,11 +66,48 @@ final class Caidel_Sync_Outbox {
 	const MAX_QUEUE_AGE = 604800;
 
 	/**
+	 * The full sync in progress: its session, how far it got, and when to retry.
+	 *
+	 * A whole catalogue used to travel in one PHP request, started only by
+	 * WP-Cron. A shop whose scheduled tasks never ran (DISABLE_WP_CRON with no
+	 * real cron behind it, or a blocked loopback) queued everything and sent
+	 * nothing, with no error anywhere. The session lives on the server between
+	 * requests, so the run is now a cursor any trigger can advance: the
+	 * Settings screen, WP-Cron, or the end of a page visit.
+	 */
+	const RUN_OPTION = 'caidel_sync_run';
+
+	/**
+	 * The last runs, newest first, for the Settings screen and support.
+	 */
+	const HISTORY_OPTION = 'caidel_sync_history';
+
+	/**
+	 * Runs kept in the history.
+	 */
+	const HISTORY_MAX = 20;
+
+	/**
+	 * One sender at a time: the screen, cron and a page visit may all try.
+	 */
+	const LOCK_OPTION = 'caidel_sync_lock';
+
+	/**
+	 * Earliest time a page visit may look for work again. Autoloaded, so the
+	 * check costs no query on the visits in between.
+	 */
+	const KICK_OPTION = 'caidel_sync_kick';
+
+	/**
 	 * Register hooks.
 	 */
 	public static function register() {
 		add_action( self::CRON_HOOK, array( __CLASS__, 'drain' ) );
 		add_action( self::RECONCILE_HOOK, array( __CLASS__, 'reconcile' ) );
+
+		// When WP-Cron is not keeping up, a page visit finishes its response
+		// and then sends a batch. Last, so every other shutdown hook ran first.
+		add_action( 'shutdown', array( __CLASS__, 'maybe_run_after_response' ), PHP_INT_MAX );
 
 		if ( ! wp_next_scheduled( self::CRON_HOOK ) ) {
 			wp_schedule_event( time() + 120, 'hourly', self::CRON_HOOK );
@@ -331,7 +368,7 @@ final class Caidel_Sync_Outbox {
 			return array( 'skipped' => 'not connected' );
 		}
 
-		$busy = ! empty( $status['snapshot_pending'] ) || ! empty( $status['queued'] );
+		$busy = ! empty( $status['snapshot_pending'] ) || ! empty( $status['queued'] ) || is_array( get_option( self::RUN_OPTION, false ) );
 
 		if ( $busy && ! $force ) {
 			return array( 'skipped' => 'queue busy' );
@@ -712,6 +749,27 @@ final class Caidel_Sync_Outbox {
 	 * @return array What happened, for logging and for tests.
 	 */
 	public static function drain() {
+		$result = self::run( 'cron', 25 );
+
+		// A large catalogue takes several runs: ask for the next one now rather
+		// than in an hour. If cron is not running at all, the screen and page
+		// visits carry on instead.
+		if ( ! empty( $result['records']['more'] ) && ( ! wp_next_scheduled( self::CRON_HOOK ) || wp_next_scheduled( self::CRON_HOOK ) > time() + 60 ) ) {
+			wp_schedule_single_event( time() + 10, self::CRON_HOOK );
+		}
+
+		return $result;
+	}
+
+	/**
+	 * Send what is waiting, for at most $budget seconds, from any trigger.
+	 *
+	 * @param string $trigger `manual` (a button), `screen` (the Settings screen
+	 *                        open), `cron`, or `background` (after a page visit).
+	 * @param int    $budget  Seconds to keep starting new batches.
+	 * @return array What happened.
+	 */
+	public static function run( $trigger, $budget ) {
 		$plugin   = Caidel_Plugin::instance();
 		$settings = $plugin->settings_for_sync();
 		$client   = new Caidel_Sync_Client( $settings );
@@ -720,15 +778,286 @@ final class Caidel_Sync_Outbox {
 			return array( 'skipped' => 'not enabled' );
 		}
 
-		$result = array(
-			'records'     => self::drain_records( $client ),
-			'events'      => self::drain_events( $client, $settings ),
-			'automations' => self::drain_automation_events( $client ),
-		);
+		if ( ! self::lock( (int) $budget + 120 ) ) {
+			return array( 'skipped' => 'busy' );
+		}
 
-		self::record_status( $result );
+		// A commit waits for the server to rebuild the shop's index; the default
+		// 30 seconds is not always enough for that on top of the batches.
+		if ( function_exists( 'set_time_limit' ) && false === strpos( (string) ini_get( 'disable_functions' ), 'set_time_limit' ) ) {
+			@set_time_limit( (int) $budget + 120 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Not every host allows it; failing is fine.
+		}
+
+		$deadline = time() + (int) $budget;
+
+		try {
+			$result = array( 'records' => self::drain_records( $client, $deadline, (string) $trigger ) );
+
+			// Analytics and automation events are background work; a merchant
+			// watching the progress bar should not wait on them.
+			if ( 'manual' !== $trigger && 'screen' !== $trigger ) {
+				$result['events']      = self::drain_events( $client, $settings );
+				$result['automations'] = self::drain_automation_events( $client );
+			}
+
+			self::record_status( $result );
+		} finally {
+			self::unlock();
+		}
 
 		return $result;
+	}
+
+	/**
+	 * After a page visit, send a batch if WP-Cron is not doing it.
+	 *
+	 * Only where PHP can hand the visitor their page first (PHP-FPM or
+	 * LiteSpeed): elsewhere this would make the visitor wait, so it does
+	 * nothing and the Settings screen remains the way to send.
+	 */
+	public static function maybe_run_after_response() {
+		if ( wp_doing_cron() || wp_doing_ajax() || ( defined( 'WP_CLI' ) && WP_CLI ) || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+			return;
+		}
+
+		if ( ! function_exists( 'fastcgi_finish_request' ) && ! function_exists( 'litespeed_finish_request' ) ) {
+			return;
+		}
+
+		if ( (int) get_option( self::KICK_OPTION, 0 ) > time() ) {
+			return;
+		}
+
+		update_option( self::KICK_OPTION, time() + 300, true );
+
+		if ( ! Caidel_Analytics_Store::is_installed() || ! Caidel_Sync_Signup::is_connected() ) {
+			return;
+		}
+
+		// WP-Cron is keeping up: leave the work to it.
+		$next = wp_next_scheduled( self::CRON_HOOK );
+
+		if ( $next && $next > time() - 600 ) {
+			return;
+		}
+
+		if ( ! self::has_work() ) {
+			return;
+		}
+
+		ignore_user_abort( true );
+
+		if ( function_exists( 'fastcgi_finish_request' ) ) {
+			fastcgi_finish_request();
+		} else {
+			litespeed_finish_request();
+		}
+
+		self::run( 'background', 20 );
+	}
+
+	/**
+	 * Whether anything is waiting to be sent now.
+	 *
+	 * @return bool
+	 */
+	public static function has_work() {
+		if ( get_option( self::SNAPSHOT_OPTION, false ) || is_array( get_option( self::RUN_OPTION, false ) ) ) {
+			return true;
+		}
+
+		return self::due_count() > 0;
+	}
+
+	/**
+	 * Queued changes whose backoff has ended.
+	 *
+	 * @return int
+	 */
+	private static function due_count() {
+		global $wpdb;
+
+		if ( ! Caidel_Analytics_Store::is_installed() ) {
+			return 0;
+		}
+
+		$table = Caidel_Analytics_Store::outbox_table();
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Our own queue table; the value is bound.
+		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE kind = 'record' AND next_attempt_at <= %s", gmdate( 'Y-m-d H:i:s' ) ) );
+	}
+
+	/**
+	 * Take the sender lock, atomically: INSERT IGNORE succeeds for one caller.
+	 *
+	 * @param int $ttl Seconds before a lock left by a crashed run is ignored.
+	 * @return bool
+	 */
+	private static function lock( $ttl ) {
+		global $wpdb;
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A lock must not go through the options cache.
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name = %s AND CAST( option_value AS UNSIGNED ) < %d", self::LOCK_OPTION, time() ) );
+		$wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$wpdb->options} ( option_name, option_value, autoload ) VALUES ( %s, %s, 'no' )", self::LOCK_OPTION, (string) ( time() + (int) $ttl ) ) );
+		$taken = 1 === (int) $wpdb->rows_affected;
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+
+		wp_cache_delete( self::LOCK_OPTION, 'options' );
+
+		return $taken;
+	}
+
+	/**
+	 * Release the sender lock.
+	 */
+	private static function unlock() {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- See lock().
+		$wpdb->delete( $wpdb->options, array( 'option_name' => self::LOCK_OPTION ) );
+		wp_cache_delete( self::LOCK_OPTION, 'options' );
+	}
+
+	/**
+	 * Whether a sender holds the lock right now.
+	 *
+	 * @return bool
+	 */
+	public static function is_sending() {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- See lock().
+		$until = (int) $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", self::LOCK_OPTION ) );
+
+		return $until > time();
+	}
+
+	/**
+	 * How far the full sync in progress is, for the progress bar.
+	 *
+	 * @return array running, total, done, percent, started, retryAt.
+	 */
+	public static function progress() {
+		$run      = get_option( self::RUN_OPTION, false );
+		$snapshot = (bool) get_option( self::SNAPSHOT_OPTION, false );
+
+		if ( ! is_array( $run ) ) {
+			$queued = $snapshot ? (int) self::status()['queued'] : 0;
+
+			return array(
+				'running' => $snapshot,
+				'total'   => $queued,
+				'done'    => 0,
+				'percent' => 0,
+				'started' => 0,
+				'retryAt' => 0,
+			);
+		}
+
+		$total = max( 1, (int) $run['total'] );
+		$done  = min( $total, (int) $run['done'] );
+
+		return array(
+			'running' => true,
+			'total'   => $total,
+			'done'    => $done,
+			'percent' => (int) floor( 100 * $done / $total ),
+			'started' => (int) $run['started'],
+			'retryAt' => ! empty( $run['retry_at'] ) && $run['retry_at'] > time() ? (int) $run['retry_at'] : 0,
+		);
+	}
+
+	/**
+	 * The last runs, newest first.
+	 *
+	 * @return array[] at, mode, trigger, sent, error, repeat.
+	 */
+	public static function history() {
+		$history = get_option( self::HISTORY_OPTION, array() );
+
+		return is_array( $history ) ? $history : array();
+	}
+
+	/**
+	 * Add a run to the history. A failure that repeats the last one is counted
+	 * on that entry rather than pushing the successes off the list.
+	 *
+	 * @param string $mode    `full` or `delta`.
+	 * @param string $trigger What started it.
+	 * @param int    $sent    Records sent.
+	 * @param string $error   Why it failed, or '' when it succeeded.
+	 */
+	private static function remember( $mode, $trigger, $sent, $error = '' ) {
+		$history = self::history();
+		$entry   = array(
+			'at'      => time(),
+			'mode'    => (string) $mode,
+			'trigger' => (string) $trigger,
+			'sent'    => (int) $sent,
+			'error'   => substr( (string) $error, 0, 300 ),
+			'repeat'  => 1,
+		);
+
+		if ( '' !== $entry['error'] && $history && $history[0]['error'] === $entry['error'] && $history[0]['mode'] === $entry['mode'] ) {
+			$entry['repeat'] = (int) $history[0]['repeat'] + 1;
+			$history[0]      = $entry;
+		} else {
+			array_unshift( $history, $entry );
+		}
+
+		update_option( self::HISTORY_OPTION, array_slice( $history, 0, self::HISTORY_MAX ), false );
+	}
+
+	/**
+	 * Changes that could not be sent after every retry, with the reason.
+	 *
+	 * @param int $limit Rows.
+	 * @return array[] kind, id, label, link, error.
+	 */
+	public static function not_sent( $limit = 20 ) {
+		global $wpdb;
+
+		if ( ! Caidel_Analytics_Store::is_installed() ) {
+			return array();
+		}
+
+		$table = Caidel_Analytics_Store::outbox_table();
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Our own queue table; the limit is bound.
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT payload, last_error FROM {$table} WHERE kind = 'parked' ORDER BY id DESC LIMIT %d", (int) $limit ), ARRAY_A );
+		$out  = array();
+
+		foreach ( (array) $rows as $row ) {
+			$entry = json_decode( (string) $row['payload'], true );
+
+			if ( ! is_array( $entry ) || empty( $entry['kind'] ) ) {
+				continue;
+			}
+
+			$kind  = (string) $entry['kind'];
+			$id    = isset( $entry['id'] ) ? $entry['id'] : '';
+			$label = $kind . ' #' . $id;
+			$link  = '';
+
+			if ( in_array( $kind, array( 'product', 'variation', 'document', 'instruction', 'policy', 'preference' ), true ) && is_numeric( $id ) ) {
+				$title = get_the_title( (int) $id );
+				$label = '' !== $title ? $title : $label;
+				$link  = (string) get_edit_post_link( 'variation' === $kind ? (int) wp_get_post_parent_id( (int) $id ) : (int) $id, 'raw' );
+			} elseif ( 'term' === $kind && is_numeric( $id ) ) {
+				$term  = get_term( (int) $id );
+				$label = $term && ! is_wp_error( $term ) ? $term->name : $label;
+			}
+
+			$out[] = array(
+				'kind'  => $kind,
+				'id'    => $id,
+				'label' => $label,
+				'link'  => $link,
+				'error' => (string) $row['last_error'],
+			);
+		}
+
+		return $out;
 	}
 
 	/**
@@ -810,6 +1139,12 @@ final class Caidel_Sync_Outbox {
 	 * @param array $result What drain() produced.
 	 */
 	private static function record_status( array $result ) {
+		// Waiting out a backoff attempted nothing: it is neither a success that
+		// clears the error nor a new failure.
+		if ( isset( $result['records']['waiting'] ) ) {
+			return;
+		}
+
 		$status = self::status();
 		$errors = array();
 
@@ -1015,19 +1350,283 @@ final class Caidel_Sync_Outbox {
 		}
 
 		delete_option( self::SNAPSHOT_OPTION );
+
+		// A full sync in progress is abandoned with its queue. The server keeps
+		// the old session uncommitted, which changes nothing there.
+		delete_option( self::RUN_OPTION );
 	}
 
 	/**
-	 * Send queued corpus changes.
+	 * Send queued corpus changes until the deadline.
+	 *
+	 * @param Caidel_Sync_Client $client   Client.
+	 * @param int                $deadline Unix time to stop starting batches.
+	 * @param string             $trigger  What started the run.
+	 * @return array sent, mode, more (work remains), error, waiting.
+	 */
+	private static function drain_records( Caidel_Sync_Client $client, $deadline, $trigger ) {
+		if ( get_option( self::SNAPSHOT_OPTION, false ) || is_array( get_option( self::RUN_OPTION, false ) ) ) {
+			return self::drain_full( $client, $deadline, $trigger );
+		}
+
+		$sent = 0;
+
+		do {
+			$result = self::drain_delta( $client );
+
+			if ( isset( $result['error'] ) ) {
+				self::remember( 'delta', $trigger, $sent, $result['error'] );
+
+				return $result + array( 'more' => true );
+			}
+
+			$sent += (int) $result['sent'];
+			$more  = (int) $result['sent'] > 0 && self::due_count() > 0;
+		} while ( $more && time() < $deadline );
+
+		if ( $sent > 0 ) {
+			self::remember( 'delta', $trigger, $sent );
+		}
+
+		return array(
+			'sent' => $sent,
+			'mode' => 'delta',
+			'more' => $more,
+		);
+	}
+
+	/**
+	 * Advance the full sync in progress, or start one.
+	 *
+	 * The session stays open on the server between requests. Rows are sent in
+	 * id order and the cursor is the last id sent, so a change queued while the
+	 * run is under way has a higher id and still travels in this session. The
+	 * rows are deleted only after the commit, so a run that never finishes
+	 * loses nothing: the next one starts again from the queue.
+	 *
+	 * @param Caidel_Sync_Client $client   Client.
+	 * @param int                $deadline Unix time to stop starting batches.
+	 * @param string             $trigger  What started the run.
+	 * @return array
+	 */
+	private static function drain_full( Caidel_Sync_Client $client, $deadline, $trigger ) {
+		global $wpdb;
+
+		$table = Caidel_Analytics_Store::outbox_table();
+		$run   = get_option( self::RUN_OPTION, false );
+
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Our own queue table; the name comes from $wpdb->prefix and every value is bound.
+		if ( ! is_array( $run ) || empty( $run['syncId'] ) ) {
+			$total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table} WHERE kind = 'record'" );
+
+			if ( ! $total ) {
+				delete_option( self::SNAPSHOT_OPTION );
+
+				return array(
+					'sent' => 0,
+					'mode' => 'full',
+				);
+			}
+
+			$session = $client->open( 'full', self::SNAPSHOT_KINDS );
+
+			if ( is_wp_error( $session ) ) {
+				self::remember( 'full', $trigger, 0, $session->get_error_message() );
+
+				return array(
+					'error' => $session->get_error_message(),
+					'more'  => true,
+				);
+			}
+
+			$run = array(
+				'syncId'   => (string) $session['syncId'],
+				'started'  => time(),
+				'trigger'  => (string) $trigger,
+				'total'    => $total,
+				'done'     => 0,
+				'sent'     => 0,
+				'cursor'   => 0,
+				'fails'    => 0,
+				'retry_at' => 0,
+			);
+
+			update_option( self::RUN_OPTION, $run, false );
+		} elseif ( 'manual' !== $trigger && ! empty( $run['retry_at'] ) && (int) $run['retry_at'] > time() ) {
+			return array(
+				'waiting' => (int) $run['retry_at'],
+				'more'    => true,
+				'mode'    => 'full',
+			);
+		}
+
+		/**
+		 * Records per request in a full sync. Lower it on a host where a batch
+		 * of 200 takes too long to build.
+		 *
+		 * @param int $size Records per request.
+		 */
+		$batch = max( 1, (int) apply_filters( 'caidel_sync_batch_size', self::BATCH ) );
+
+		while ( true ) {
+			$rows = $wpdb->get_results(
+				$wpdb->prepare( "SELECT id, payload FROM {$table} WHERE kind = 'record' AND id > %d ORDER BY id LIMIT %d", (int) $run['cursor'], $batch ),
+				ARRAY_A
+			);
+
+			if ( ! $rows ) {
+				break;
+			}
+
+			$records = self::build_rows( $rows );
+			$result  = $client->records( $run['syncId'], $records );
+
+			if ( is_wp_error( $result ) ) {
+				return self::full_failed( $run, $trigger, $result );
+			}
+
+			$last          = end( $rows );
+			$run['cursor'] = (int) $last['id'];
+			$run['done']  += count( $rows );
+			$run['sent']  += count( $records );
+			$run['fails']    = 0;
+			$run['retry_at'] = 0;
+			$left            = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE kind = 'record' AND id > %d", (int) $run['cursor'] ) );
+			$run['total']    = $run['done'] + $left;
+
+			update_option( self::RUN_OPTION, $run, false );
+
+			if ( $left > 0 && time() >= $deadline ) {
+				return array(
+					'sent' => count( $records ),
+					'mode' => 'full',
+					'more' => true,
+				);
+			}
+		}
+
+		// The shop's own identity travels with every session.
+		$identity = $client->records(
+			$run['syncId'],
+			array(
+				array(
+					'kind'   => 'site',
+					'id'     => 'self',
+					'op'     => 'upsert',
+					'record' => Caidel_Sync_Records::site(),
+				),
+			)
+		);
+
+		if ( is_wp_error( $identity ) ) {
+			return self::full_failed( $run, $trigger, $identity );
+		}
+
+		$committed = $client->commit( $run['syncId'] );
+
+		if ( is_wp_error( $committed ) ) {
+			return self::full_failed( $run, $trigger, $committed );
+		}
+
+		// Only now: a row removed before the commit succeeded is a change the
+		// service never saw and nothing would ever send again.
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE kind IN ( 'record', 'parked' ) AND id <= %d", (int) $run['cursor'] ) );
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+
+		delete_option( self::SNAPSHOT_OPTION );
+		delete_option( self::RUN_OPTION );
+		self::remember( 'full', $run['trigger'], $run['sent'] );
+
+		return array(
+			'sent'         => (int) $run['sent'],
+			'mode'         => 'full',
+			'done'         => true,
+			'more'         => self::due_count() > 0,
+			'indexVersion' => isset( $committed['indexVersion'] ) ? $committed['indexVersion'] : '',
+		);
+	}
+
+	/**
+	 * A step of the full sync failed: retry later, or start over if the
+	 * server no longer knows the session.
+	 *
+	 * @param array    $run     The run.
+	 * @param string   $trigger What started this step.
+	 * @param WP_Error $error   What went wrong.
+	 * @return array
+	 */
+	private static function full_failed( array $run, $trigger, WP_Error $error ) {
+		$message = $error->get_error_message();
+
+		if ( 'caidel_sync_http_404' === $error->get_error_code() ) {
+			delete_option( self::RUN_OPTION );
+			self::remember( 'full', $trigger, (int) $run['sent'], $message . ' — starting again' );
+
+			return array(
+				'error' => $message,
+				'more'  => true,
+			);
+		}
+
+		$run['fails']    = (int) $run['fails'] + 1;
+		$run['retry_at'] = time() + (int) min( 60 * pow( 2, $run['fails'] ), HOUR_IN_SECONDS );
+
+		update_option( self::RUN_OPTION, $run, false );
+		self::remember( 'full', $trigger, (int) $run['sent'], $message );
+
+		return array(
+			'error' => $message,
+			'more'  => true,
+		);
+	}
+
+	/**
+	 * Turn queue rows into records. A row that cannot be built is logged and
+	 * skipped rather than taking the run down with it.
+	 *
+	 * @param array[] $rows Queue rows with `payload`.
+	 * @return array[]
+	 */
+	private static function build_rows( array $rows ) {
+		$records = array();
+
+		foreach ( $rows as $row ) {
+			$entry = json_decode( (string) $row['payload'], true );
+
+			if ( ! is_array( $entry ) ) {
+				continue;
+			}
+
+			try {
+				$record = self::build( $entry );
+			} catch ( \Throwable $error ) {
+				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- The one place a skipped row is recorded.
+				error_log( sprintf( 'CAIDEL: could not build %s #%s for sync, skipped: %s', isset( $entry['kind'] ) ? $entry['kind'] : '?', isset( $entry['id'] ) ? $entry['id'] : '?', $error->getMessage() ) );
+				$record = null;
+			}
+
+			if ( null !== $record ) {
+				$records[] = $record;
+			}
+		}
+
+		return $records;
+	}
+
+	/**
+	 * Send one batch of queued changes in its own session.
 	 *
 	 * @param Caidel_Sync_Client $client Client.
 	 * @return array
 	 */
-	private static function drain_records( Caidel_Sync_Client $client ) {
+	private static function drain_delta( Caidel_Sync_Client $client ) {
 		global $wpdb;
 
-		$table    = Caidel_Analytics_Store::outbox_table();
-		$snapshot = (bool) get_option( self::SNAPSHOT_OPTION, false );
+		$table = Caidel_Analytics_Store::outbox_table();
+
+		// Full syncs go through drain_full(); the snapshot branches below are
+		// kept for the queue that has grown past MAX_QUEUE_AGE.
+		$snapshot = false;
 		$now      = gmdate( 'Y-m-d H:i:s' );
 
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The table name is the only interpolation and comes from $wpdb->prefix; every value is bound.
