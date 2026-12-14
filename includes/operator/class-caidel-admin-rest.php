@@ -39,7 +39,7 @@ class Caidel_Admin_Rest {
 	 * The settings a PATCH may carry. Everything else in the settings view is
 	 * read-only here.
 	 */
-	const EDITABLE = array( 'chat_mode', 'chat_greeting', 'search_api_limit' );
+	const EDITABLE = array( 'chat_mode', 'chat_greeting', 'chat_side', 'chat_size', 'chat_placeholder', 'chat_title', 'chat_launcher', 'search_api_limit' );
 
 	/**
 	 * Register the routes.

@@ -263,7 +263,7 @@ final class Caidel_Support {
 				'ai_search'                => ! empty( $settings['enable_api_search'] ),
 				'all_searches_to_products' => ! empty( $settings['redirect_search_to_products'] ),
 				'search_max_results'       => (int) $settings['search_api_limit'],
-				'shop_assistant'           => ! empty( $settings['chat_enabled'] ) ? (string) $settings['chat_mode'] : 'off',
+				'shop_assistant'           => ! empty( $settings['chat_enabled'] ) ? (string) $settings['chat_mode'] . ' · ' . (string) $settings['chat_side'] . ' · ' . (string) $settings['chat_size'] : 'off',
 				'agent_discovery'          => ! empty( $settings['agent_discovery'] ),
 				'agent_notice'             => ! empty( $settings['agent_notice'] ),
 				'analytics_recording'      => ! empty( $settings['analytics_enabled'] ),

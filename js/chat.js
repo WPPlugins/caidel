@@ -15,6 +15,10 @@
 	var OPEN_KEY = 'caidel-chat-open-v1';
 	var CONVERSATION_KEY = 'caidel-chat-id-v1';
 	var MAX_TURNS = 12;
+	// The sidebar pushes the page from this width up (the same number as the
+	// media query in chat.css); below it, it covers the page.
+	var PUSH_MIN = 960;
+	var SHIFTED = 'caidel-chat-shifted';
 
 	function read( key, fallback ) {
 		try {
@@ -234,11 +238,83 @@
 		this.scroll();
 	};
 
+	/**
+	 * Make room for the sidebar: a margin on the page, and the theme's fixed
+	 * bars (a sticky header, a cookie bar) narrowed so they do not end up under
+	 * the panel, which a margin on body cannot reach.
+	 */
+	Panel.prototype.push = function ( on ) {
+		var html = document.documentElement;
+		var width = parseInt( config.width, 10 ) || 400;
+		var left = config.side === 'left';
+
+		on = on && config.mode === 'sidebar' && window.innerWidth >= PUSH_MIN;
+		html.classList.toggle( 'caidel-chat-push', on );
+		html.classList.toggle( 'caidel-chat-push-left', on && left );
+		html.style.setProperty( '--caidel-chat-width', width + 'px' );
+
+		Array.prototype.forEach.call( document.querySelectorAll( '.' + SHIFTED ), function ( node ) {
+			node.classList.remove( SHIFTED );
+		} );
+		if ( ! on ) { return; }
+
+		var edge = left ? width : window.innerWidth - width;
+		var root = this.root;
+		Array.prototype.forEach.call( document.body.querySelectorAll( '*' ), function ( node ) {
+			if ( root.contains( node ) || node.closest( '.' + SHIFTED ) ) { return; }
+			if ( window.getComputedStyle( node ).position !== 'fixed' ) { return; }
+			var box = node.getBoundingClientRect();
+			if ( ! box.width || ! box.height ) { return; }
+			// Only what reaches into the strip the panel takes.
+			if ( left ? box.left < edge : box.right > edge ) {
+				node.classList.add( SHIFTED );
+			}
+		} );
+	};
+
+	/**
+	 * Step up out of the way of what the theme or another plugin fixes in the
+	 * same bottom corner: a WhatsApp bubble, a back-to-top button, a cookie
+	 * bar. Their z-index is usually far above ours, so without this they sit
+	 * on the launcher and, once the popup is open, on the Send button.
+	 *
+	 * Measured, not configured: the root gets --caidel-chat-lift, the height
+	 * of whatever reaches into the corner, and the CSS raises the launcher
+	 * and the popup (and pads a sidebar that cannot push) by that much.
+	 */
+	Panel.prototype.lift = function () {
+		var left = config.side === 'left';
+		var height = window.innerHeight;
+		var launcher = this.launcher.getBoundingClientRect();
+		var reach = Math.max( launcher.width || 200, config.mode === 'popup' ? ( parseInt( config.width, 10 ) || 400 ) : 0 ) + 40;
+		var root = this.root;
+		var need = 0;
+
+		Array.prototype.forEach.call( document.body.querySelectorAll( '*' ), function ( node ) {
+			if ( root.contains( node ) ) { return; }
+			var style = window.getComputedStyle( node );
+			if ( style.position !== 'fixed' && style.position !== 'sticky' ) { return; }
+			if ( style.visibility === 'hidden' || style.display === 'none' || parseFloat( style.opacity ) === 0 ) { return; }
+			var box = node.getBoundingClientRect();
+			if ( ! box.width || ! box.height ) { return; }
+			// In the bottom part of the window and short: a corner widget or a
+			// bar, never a full-height menu or the page itself.
+			if ( box.top < height * 0.6 || box.height > height * 0.4 || box.bottom < height - 4 - 80 ) { return; }
+			if ( left ? box.left > reach : box.right < window.innerWidth - reach ) { return; }
+			need = Math.max( need, height - box.top );
+		} );
+
+		// The launcher sits 20px up already; keep 8px between the two.
+		var lift = need ? Math.max( 0, Math.round( need + 8 - 20 ) ) : 0;
+		root.style.setProperty( '--caidel-chat-lift', lift + 'px' );
+	};
+
 	Panel.prototype.open = function ( open ) {
 		this.panel.hidden = ! open;
 		this.launcher.setAttribute( 'aria-expanded', open ? 'true' : 'false' );
 		this.root.classList.toggle( 'is-open', open );
-		document.documentElement.classList.toggle( 'caidel-chat-open', open && config.mode === 'sidebar' );
+		this.push( open );
+		this.lift();
 		write( OPEN_KEY, open );
 		if ( open ) {
 			this.scroll();
@@ -365,6 +441,22 @@
 			self.input.style.height = 'auto';
 			self.input.style.height = Math.min( self.input.scrollHeight, 140 ) + 'px';
 		} );
+
+		// The window crossing PUSH_MIN, or a theme's header changing size, moves
+		// what has to make room.
+		var resized;
+		window.addEventListener( 'resize', function () {
+			window.clearTimeout( resized );
+			resized = window.setTimeout( function () {
+				if ( ! self.panel.hidden ) { self.push( true ); }
+				self.lift();
+			}, 150 );
+		} );
+
+		// Corner widgets are often added by script after the page loads.
+		self.lift();
+		window.addEventListener( 'load', function () { self.lift(); } );
+		window.setTimeout( function () { self.lift(); }, 2500 );
 
 		document.addEventListener( 'keydown', function ( event ) {
 			if ( event.key === 'Escape' && ! self.panel.hidden ) {

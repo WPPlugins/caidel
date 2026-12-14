@@ -8,10 +8,13 @@
  * Sidebar is the default and the focus: it docks to the edge, and on a wide
  * screen it pushes the page rather than covering it, so a shopper can read a
  * product and ask about it at the same time. Popup is the same panel, floated.
+ * Either docks right or left (.caidel-chat--left); the size arrives as the
+ * --caidel-chat-width / --caidel-chat-height properties on the root.
  */
 
 .caidel-chat {
-	--caidel-chat-width: 380px;
+	--caidel-chat-width: 400px;
+	--caidel-chat-height: 640px;
 	position: fixed;
 	z-index: 99999;
 	right: 0;
@@ -20,10 +23,21 @@
 	line-height: 1.5;
 }
 
+/* `hidden` is how the script opens and closes the panel, and the browser's own
+   rule for it loses to any class that sets display, ours included. Themes that
+   restyle [hidden] are why this went unnoticed: on one that does not, the panel
+   could not be closed. */
+.caidel-chat[hidden],
+.caidel-chat [hidden] {
+	display: none !important;
+}
+
 .caidel-chat__launcher {
 	position: fixed;
 	right: 1.25rem;
-	bottom: 1.25rem;
+	/* --caidel-chat-lift: the height of another plugin's widget in this corner,
+	   measured by the script (a WhatsApp bubble, a back-to-top button). */
+	bottom: calc( 1.25rem + var( --caidel-chat-lift, 0px ) );
 	z-index: 1;
 	padding: 0.75em 1.35em;
 	border: 0;
@@ -38,6 +52,11 @@
 	background: CanvasText;
 	color: Canvas;
 	box-shadow: 0 6px 24px rgba( 0, 0, 0, 0.18 );
+}
+
+.caidel-chat--left .caidel-chat__launcher {
+	right: auto;
+	left: 1.25rem;
 }
 
 .caidel-chat.is-open .caidel-chat__launcher {
@@ -57,26 +76,61 @@
 	box-shadow: -8px 0 32px rgba( 0, 0, 0, 0.16 );
 }
 
+.caidel-chat--left .caidel-chat__panel {
+	right: auto;
+	left: 0;
+	box-shadow: 8px 0 32px rgba( 0, 0, 0, 0.16 );
+}
+
 .caidel-chat--popup .caidel-chat__panel {
 	top: auto;
 	right: 1.25rem;
-	bottom: 1.25rem;
-	height: min( 620px, calc( 100vh - 2.5rem ) );
+	bottom: calc( 1.25rem + var( --caidel-chat-lift, 0px ) );
+	width: min( var( --caidel-chat-width ), calc( 100vw - 2.5rem ) );
+	height: min( var( --caidel-chat-height ), calc( 100vh - 2.5rem - var( --caidel-chat-lift, 0px ) ) );
 	border-radius: 14px;
 	overflow: hidden;
+	box-shadow: 0 12px 40px rgba( 0, 0, 0, 0.2 );
+}
+
+.caidel-chat--popup.caidel-chat--left .caidel-chat__panel {
+	right: auto;
+	left: 1.25rem;
 }
 
 /* Sidebar mode pushes the page on a wide screen rather than covering it: the
-   shopper is usually asking *about* what they are looking at. */
-@media ( min-width: 1100px ) {
-	html.caidel-chat-open body {
-		margin-right: var( --caidel-chat-width, 380px );
-		transition: margin-right 0.18s ease;
+   shopper is usually asking *about* what they are looking at, and a panel that
+   covers the page has to be closed to read it. The script sets these classes
+   and the width on <html> only in sidebar mode, and only from 960px (the same
+   number as PUSH_MIN in chat.js); below that the panel covers the page.
+
+   A margin on body moves the page but not what the theme fixes to the window,
+   such as a sticky header. The script marks those that reach under the panel
+   (.caidel-chat-shifted), and they are narrowed to the space that is left. */
+@media ( min-width: 960px ) {
+	html.caidel-chat-push body {
+		margin-right: var( --caidel-chat-width, 400px );
+		transition: margin 0.18s ease;
 	}
 
-	.caidel-chat--popup + body,
-	html.caidel-chat-open .caidel-chat--popup {
+	html.caidel-chat-push.caidel-chat-push-left body {
 		margin-right: 0;
+		margin-left: var( --caidel-chat-width, 400px );
+	}
+
+	/* Only the edge the panel is on moves: a bar stretched between left: 0 and
+	   right: 0 keeps its other edge, and one with width: 100% is held in by the
+	   max-width. */
+	html.caidel-chat-push .caidel-chat-shifted {
+		max-width: calc( 100% - var( --caidel-chat-width, 400px ) ) !important;
+	}
+
+	html.caidel-chat-push:not( .caidel-chat-push-left ) .caidel-chat-shifted {
+		right: var( --caidel-chat-width, 400px ) !important;
+	}
+
+	html.caidel-chat-push.caidel-chat-push-left .caidel-chat-shifted {
+		left: var( --caidel-chat-width, 400px ) !important;
 	}
 }
 
@@ -269,20 +323,29 @@
 	border-radius: 10px;
 }
 
+/* A sidebar that cannot push (a narrow window) keeps its message box clear of
+   the corner widget the same way. Pushed, the widget moves aside instead. */
+@media ( max-width: 959px ) {
+	.caidel-chat--sidebar .caidel-chat__panel {
+		padding-bottom: var( --caidel-chat-lift, 0px );
+	}
+}
+
 /* A phone has no room to push anything: the panel is the screen while it is
    open, and the page is behind it. */
 @media ( max-width: 600px ) {
-	.caidel-chat__panel,
-	.caidel-chat--popup .caidel-chat__panel {
+	.caidel-chat .caidel-chat__panel,
+	.caidel-chat--popup.caidel-chat--left .caidel-chat__panel {
 		inset: 0;
 		width: 100vw;
 		height: 100%;
 		border-radius: 0;
+		padding-bottom: var( --caidel-chat-lift, 0px );
 	}
 }
 
 @media ( prefers-reduced-motion: reduce ) {
-	html.caidel-chat-open body {
+	html.caidel-chat-push body {
 		transition: none;
 	}
 }

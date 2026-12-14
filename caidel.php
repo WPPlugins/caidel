@@ -2,13 +2,13 @@
 /**
  * Plugin Name: CAIDEL: Agentic Commerce Intelligence for WooCommerce
  * Description: Sell to customers who shop with AI. CAIDEL represents your store to your customers and the AI agents they shop with, helping them find, choose, and buy your products, and brings the customer data back to you.
- * Version: 2.0.1
+ * Version: 2.0.2
  * Author: CAIDEL
  * Author URI: https://www.caidel.com
  * Text Domain: caidel
  * Domain Path: /languages
  * Requires at least: 6.0
- * Tested up to: 7.1
+ * Tested up to: 7.2
  * Requires PHP: 7.4
  * Requires Plugins: woocommerce
  * License: GPLv2 or later
@@ -88,7 +88,7 @@ final class Caidel_Plugin {
 	/**
 	 * Plugin version.
 	 */
-	const VERSION = '2.0.1';
+	const VERSION = '2.0.2';
 
 	/**
 	 * Instance of the plugin.
@@ -109,9 +109,22 @@ final class Caidel_Plugin {
 	}
 
 	/**
+	 * The storefront text in the languages shipped in /languages (Dutch, for now).
+	 *
+	 * A language pack from translate.wordpress.org, once there is one, is
+	 * found first and wins; this is what a shop sees until then.
+	 *
+	 * @return void
+	 */
+	public function load_bundled_translations() {
+		load_plugin_textdomain( 'caidel', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' ); // phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound -- bundled storefront translations until a language pack exists.
+	}
+
+	/**
 	 * Register plugin hooks.
 	 */
 	private function __construct() {
+		add_action( 'init', array( $this, 'load_bundled_translations' ) );
 		add_action( 'admin_menu', array( $this, 'register_admin_menu' ) );
 		add_action( 'admin_init', array( 'Caidel_Analytics_Store', 'maybe_install' ) );
 		add_action( 'admin_init', array( $this, 'register_settings' ) );
@@ -120,6 +133,7 @@ final class Caidel_Plugin {
 		add_action( 'wp_ajax_caidel_dismiss_install_notice', array( $this, 'ajax_dismiss_install_notice' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_assets' ) );
 		add_filter( 'admin_body_class', array( $this, 'admin_body_class' ) );
+		add_filter( 'update_footer', array( $this, 'filter_footer_version' ), 20 );
 		add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), array( $this, 'filter_plugin_action_links' ) );
 
 		/*

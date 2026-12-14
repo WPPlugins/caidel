@@ -1,0 +1,134 @@
+# Dutch translation of CAIDEL's storefront text: the shop assistant and the product finder.
+msgid ""
+msgstr ""
+"Project-Id-Version: CAIDEL\n"
+"Language: nl_NL\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: includes/blocks/class-caidel-chat.php:78
+msgid "Ask anything — what suits you, what is in it, delivery…"
+msgstr "Vraag wat je wilt — wat bij je past, wat erin zit, levering…"
+
+#: includes/blocks/class-caidel-chat.php:87
+msgid "Ask about this shop"
+msgstr "Vragen over deze winkel"
+
+#: includes/blocks/class-caidel-chat.php:96
+msgid "Ask a question"
+msgstr "Stel een vraag"
+
+#: includes/blocks/class-caidel-chat.php:178
+#: includes/blocks/class-caidel-chat.php:279
+msgid "Close"
+msgstr "Sluiten"
+
+#: includes/blocks/class-caidel-chat.php:180
+#: includes/blocks/class-caidel-chat.php:293
+msgid "Send"
+msgstr "Versturen"
+
+#: includes/blocks/class-caidel-chat.php:181
+#: includes/blocks/class-caidel-advice-block.php:443
+msgid "Looking through the shop…"
+msgstr "Ik zoek in de winkel…"
+
+#: includes/blocks/class-caidel-chat.php:182
+msgid "That did not go through. Please try again."
+msgstr "Dat is niet gelukt. Probeer het nog eens."
+
+#: includes/blocks/class-caidel-chat.php:183
+msgid "I cannot answer questions right now, but these products match what you asked."
+msgstr "Ik kan nu geen vragen beantwoorden, maar deze producten passen bij wat je vroeg."
+
+#: includes/blocks/class-caidel-chat.php:184
+msgid "I cannot answer questions right now, and the shop search found nothing for that."
+msgstr "Ik kan nu geen vragen beantwoorden, en de zoekfunctie van de winkel vond daar niets voor."
+
+#. translators: %s: the words the shop search was given.
+#: includes/blocks/class-caidel-chat.php:186
+#, php-format
+msgid "Search the shop for “%s”"
+msgstr "Zoek in de winkel naar “%s”"
+
+#. translators: %s: comma separated list of ingredients the shopper asked to avoid.
+#: includes/blocks/class-caidel-chat.php:188
+#: includes/blocks/class-caidel-advice-block.php:302
+#: includes/blocks/class-caidel-advice-block.php:448
+#, php-format
+msgid "Contains %s, which you asked to avoid."
+msgstr "Bevat %s, wat je wilde vermijden."
+
+#: includes/blocks/class-caidel-chat.php:189
+#: includes/blocks/class-caidel-advice-block.php:286
+#: includes/blocks/class-caidel-advice-block.php:446
+msgid "Out of stock"
+msgstr "Niet op voorraad"
+
+#: includes/blocks/class-caidel-chat.php:190
+msgid "Based on:"
+msgstr "Gebaseerd op:"
+
+#: includes/blocks/class-caidel-chat.php:191
+#: includes/blocks/class-caidel-chat.php:278
+msgid "Start over"
+msgstr "Opnieuw beginnen"
+
+#. translators: %s: what the shop's ranking preference favours, e.g. "bundles and sets first".
+#: includes/blocks/class-caidel-chat.php:193
+#: includes/blocks/class-caidel-advice-block.php:242
+#: includes/blocks/class-caidel-advice-block.php:450
+#, php-format
+msgid "Ordered with the shop's preference: %s."
+msgstr "Gesorteerd volgens de voorkeur van de winkel: %s."
+
+#: includes/blocks/class-caidel-chat.php:227
+msgid "Shop"
+msgstr "Winkel"
+
+#: includes/blocks/class-caidel-chat.php:248
+msgid "Ask me anything about this product — whether it suits you, what it is made of, or how to use it."
+msgstr "Vraag me alles over dit product — of het bij je past, waar het van gemaakt is of hoe je het gebruikt."
+
+#: includes/blocks/class-caidel-chat.php:251
+msgid "Tell me what you are looking for, in your own words. I will find it and say why it fits."
+msgstr "Vertel in je eigen woorden wat je zoekt. Ik vind het en zeg waarom het past."
+
+#: includes/blocks/class-caidel-chat.php:275
+msgid "Shop assistant"
+msgstr "Winkelassistent"
+
+#: includes/blocks/class-caidel-chat.php:285
+msgid "Your message"
+msgstr "Je bericht"
+
+#: includes/blocks/class-caidel-advice-block.php:116
+msgid "Describe what you need, in your own words"
+msgstr "Beschrijf in je eigen woorden wat je nodig hebt"
+
+#: includes/blocks/class-caidel-advice-block.php:117
+msgid "e.g. a gentle cleanser that will not make my skin red"
+msgstr "bijv. een milde reiniger waar mijn huid niet rood van wordt"
+
+#: includes/blocks/class-caidel-advice-block.php:118
+msgid "Ask"
+msgstr "Vragen"
+
+#: includes/blocks/class-caidel-advice-block.php:130
+msgid "Describe the product you are looking for"
+msgstr "Beschrijf het product dat je zoekt"
+
+#: includes/blocks/class-caidel-advice-block.php:221
+#: includes/blocks/class-caidel-advice-block.php:445
+msgid "Nothing in the shop matches that yet. Try describing it differently — what it is for, or what it must avoid."
+msgstr "Niets in de winkel past daar nog bij. Probeer het anders te omschrijven — waarvoor het is, of wat het niet mag bevatten."
+
+#: includes/blocks/class-caidel-advice-block.php:365
+msgid "Try:"
+msgstr "Probeer:"
+
+#: includes/blocks/class-caidel-advice-block.php:444
+msgid "That search could not be completed. Please try again."
+msgstr "Die zoekopdracht kon niet worden voltooid. Probeer het nog eens."

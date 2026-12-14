@@ -34,6 +34,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Caidel_Chat {
 
 	/**
+	 * Panel sizes: the sidebar uses the width, the popup both. Fixed choices
+	 * rather than a number, so no setting can produce a panel that breaks the
+	 * layout; the CSS still caps each at the screen.
+	 */
+	const SIZES = array(
+		'small'  => array( 340, 520 ),
+		'medium' => array( 400, 640 ),
+		'large'  => array( 520, 760 ),
+	);
+
+	/**
 	 * Plugin settings.
 	 *
 	 * @var array
@@ -56,6 +67,52 @@ final class Caidel_Chat {
 	public function __construct( array $settings, Caidel_Agent_Assistant $assistant ) {
 		$this->settings  = $settings;
 		$this->assistant = $assistant;
+	}
+
+	/**
+	 * The message box's hint when the merchant has not written one.
+	 *
+	 * @return string
+	 */
+	public static function default_placeholder() {
+		return __( 'Ask anything — what suits you, what is in it, delivery…', 'caidel' );
+	}
+
+	/**
+	 * The open panel's heading when the merchant has not written one.
+	 *
+	 * @return string
+	 */
+	public static function default_title() {
+		return __( 'Ask about this shop', 'caidel' );
+	}
+
+	/**
+	 * The launcher button's text when the merchant has not written one.
+	 *
+	 * @return string
+	 */
+	public static function default_launcher() {
+		return __( 'Ask a question', 'caidel' );
+	}
+
+	/**
+	 * The panel's look, from the settings, always one of the known values.
+	 *
+	 * @return array{mode:string,side:string,width:int,height:int,placeholder:string,title:string,launcher:string}
+	 */
+	private function look() {
+		$size = isset( $this->settings['chat_size'] ) && isset( self::SIZES[ $this->settings['chat_size'] ] ) ? $this->settings['chat_size'] : 'medium';
+
+		return array(
+			'mode'        => isset( $this->settings['chat_mode'] ) && 'popup' === $this->settings['chat_mode'] ? 'popup' : 'sidebar',
+			'side'        => isset( $this->settings['chat_side'] ) && 'left' === $this->settings['chat_side'] ? 'left' : 'right',
+			'width'       => self::SIZES[ $size ][0],
+			'height'      => self::SIZES[ $size ][1],
+			'placeholder' => ! empty( $this->settings['chat_placeholder'] ) ? (string) $this->settings['chat_placeholder'] : self::default_placeholder(),
+			'title'       => ! empty( $this->settings['chat_title'] ) ? (string) $this->settings['chat_title'] : self::default_title(),
+			'launcher'    => ! empty( $this->settings['chat_launcher'] ) ? (string) $this->settings['chat_launcher'] : self::default_launcher(),
+		);
 	}
 
 	/**
@@ -103,19 +160,23 @@ final class Caidel_Chat {
 			true
 		);
 
+		$look = $this->look();
+
 		wp_localize_script(
 			'caidel-chat',
 			'caidelChat',
 			array(
 				'endpoint' => Caidel_Agent_Endpoints::base() . '/assist',
-				'mode'     => 'popup' === $this->settings['chat_mode'] ? 'popup' : 'sidebar',
+				'mode'     => $look['mode'],
+				'side'     => $look['side'],
+				'width'    => $look['width'],
 				'page'     => $this->page_context(),
 				'greeting' => $this->greeting(),
 				'strings'  => array(
-					'title'        => __( 'Ask about this shop', 'caidel' ),
-					'open'         => __( 'Ask a question', 'caidel' ),
+					'title'        => $look['title'],
+					'open'         => $look['launcher'],
 					'close'        => __( 'Close', 'caidel' ),
-					'placeholder'  => __( 'Ask anything — what suits you, what is in it, delivery…', 'caidel' ),
+					'placeholder'  => $look['placeholder'],
 					'send'         => __( 'Send', 'caidel' ),
 					'thinking'     => __( 'Looking through the shop…', 'caidel' ),
 					'failed'       => __( 'That did not go through. Please try again.', 'caidel' ),
@@ -184,7 +245,7 @@ final class Caidel_Chat {
 		}
 
 		if ( function_exists( 'is_product' ) && is_product() ) {
-			return __( 'Ask me anything about this product — whether it suits your skin, what is in it, or how to use it.', 'caidel' );
+			return __( 'Ask me anything about this product — whether it suits you, what it is made of, or how to use it.', 'caidel' );
 		}
 
 		return __( 'Tell me what you are looking for, in your own words. I will find it and say why it fits.', 'caidel' );
@@ -203,16 +264,17 @@ final class Caidel_Chat {
 			return;
 		}
 
-		$mode = 'popup' === $this->settings['chat_mode'] ? 'popup' : 'sidebar';
+		$look  = $this->look();
+		$style = sprintf( '--caidel-chat-width:%dpx;--caidel-chat-height:%dpx', $look['width'], $look['height'] );
 		?>
-		<div class="caidel-chat caidel-chat--<?php echo esc_attr( $mode ); ?>" data-caidel-chat hidden>
+		<div class="caidel-chat caidel-chat--<?php echo esc_attr( $look['mode'] ); ?> caidel-chat--<?php echo esc_attr( $look['side'] ); ?>" style="<?php echo esc_attr( $style ); ?>" data-caidel-chat hidden>
 			<button type="button" class="caidel-chat__launcher" data-caidel-chat-open aria-expanded="false">
-				<?php echo esc_html__( 'Ask a question', 'caidel' ); ?>
+				<?php echo esc_html( $look['launcher'] ); ?>
 			</button>
 
 			<section class="caidel-chat__panel" data-caidel-chat-panel role="dialog" aria-label="<?php esc_attr_e( 'Shop assistant', 'caidel' ); ?>" hidden>
 				<header class="caidel-chat__header">
-					<h2 class="caidel-chat__title"><?php esc_html_e( 'Ask about this shop', 'caidel' ); ?></h2>
+					<h2 class="caidel-chat__title"><?php echo esc_html( $look['title'] ); ?></h2>
 					<button type="button" class="caidel-chat__restart" data-caidel-chat-restart><?php esc_html_e( 'Start over', 'caidel' ); ?></button>
 					<button type="button" class="caidel-chat__close" data-caidel-chat-close aria-label="<?php esc_attr_e( 'Close', 'caidel' ); ?>">&times;</button>
 				</header>
@@ -227,7 +289,7 @@ final class Caidel_Chat {
 						data-caidel-chat-input
 						rows="1"
 						autocomplete="off"
-						placeholder="<?php esc_attr_e( 'Ask anything — what suits you, what is in it, delivery…', 'caidel' ); ?>"></textarea>
+						placeholder="<?php echo esc_attr( $look['placeholder'] ); ?>"></textarea>
 					<button type="submit" class="caidel-chat__send"><?php esc_html_e( 'Send', 'caidel' ); ?></button>
 				</form>
 			</section>

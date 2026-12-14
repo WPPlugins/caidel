@@ -257,6 +257,26 @@ trait Caidel_Admin_Trait {
 	}
 
 	/**
+	 * Name the plugin's version in the footer of CAIDEL's screens.
+	 *
+	 * Support starts with "which version are you on?"; the answer should be on
+	 * the screen the merchant is already looking at.
+	 *
+	 * @param string $text The footer's right-hand text (WordPress's version).
+	 * @return string
+	 */
+	public function filter_footer_version( $text ) {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+
+		if ( ! $screen || ! $this->is_caidel_screen( $screen->id ) ) {
+			return $text;
+		}
+
+		/* translators: %s: plugin version. */
+		return esc_html( sprintf( __( 'CAIDEL %s', 'caidel' ), self::VERSION ) ) . ' · ' . $text;
+	}
+
+	/**
 	 * Whether a hook suffix or screen id belongs to CAIDEL.
 	 *
 	 * @param string $hook Hook suffix or screen id.
@@ -796,9 +816,10 @@ trait Caidel_Admin_Trait {
 									<p class="caidel-mt-0">
 										<?php
 										printf(
-											/* translators: %s: the shop's host. */
-											esc_html__( 'Connected as %s.', 'caidel' ),
-											'<code>' . esc_html( $signup['host'] ) . '</code>'
+											/* translators: 1: the shop's host, 2: plugin version. */
+											esc_html__( 'Connected as %1$s. Plugin version %2$s.', 'caidel' ),
+											'<code>' . esc_html( $signup['host'] ) . '</code>',
+											esc_html( self::VERSION )
 										);
 										?>
 									</p>
@@ -1070,7 +1091,7 @@ trait Caidel_Admin_Trait {
 							'id'    => 'caidel-settings-assistant',
 							'title' => __( 'Shop Assistant', 'caidel' ),
 							'meta'  => $settings['chat_enabled']
-								? ( 'popup' === $settings['chat_mode'] ? __( 'On · popup', 'caidel' ) : __( 'On · sidebar', 'caidel' ) )
+								? ( 'popup' === $settings['chat_mode'] ? __( 'On · popup', 'caidel' ) : __( 'On · sidebar', 'caidel' ) ) . ' · ' . ( 'left' === $settings['chat_side'] ? __( 'left', 'caidel' ) : __( 'right', 'caidel' ) )
 								: __( 'Off', 'caidel' ),
 							'pills' => array( $settings['chat_enabled'] ? $on : $off ),
 							'key'   => 'chat',
@@ -1099,6 +1120,30 @@ trait Caidel_Admin_Trait {
 									<option value="sidebar" <?php selected( $settings['chat_mode'], 'sidebar' ); ?>><?php esc_html_e( 'Sidebar — beside the page', 'caidel' ); ?></option>
 									<option value="popup" <?php selected( $settings['chat_mode'], 'popup' ); ?>><?php esc_html_e( 'Popup — floats in the corner', 'caidel' ); ?></option>
 								</select>
+								<p class="caidel-helper-text caidel-mt-8"><?php esc_html_e( 'On a wide screen the sidebar moves the page aside instead of covering it, so it can stay open while shoppers browse. On a phone either style fills the screen.', 'caidel' ); ?></p>
+							</div>
+						</div>
+
+						<div class="caidel-row">
+							<label class="caidel-row-label" for="caidel-chat-side"><?php esc_html_e( 'Side', 'caidel' ); ?></label>
+							<div class="caidel-row-content">
+								<select id="caidel-chat-side" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[chat_side]">
+									<option value="right" <?php selected( $settings['chat_side'], 'right' ); ?>><?php esc_html_e( 'Right', 'caidel' ); ?></option>
+									<option value="left" <?php selected( $settings['chat_side'], 'left' ); ?>><?php esc_html_e( 'Left', 'caidel' ); ?></option>
+								</select>
+								<p class="caidel-helper-text caidel-mt-8"><?php esc_html_e( 'Pick the side your theme keeps free, for example away from a chat or cookie button.', 'caidel' ); ?></p>
+							</div>
+						</div>
+
+						<div class="caidel-row">
+							<label class="caidel-row-label" for="caidel-chat-size"><?php esc_html_e( 'Size', 'caidel' ); ?></label>
+							<div class="caidel-row-content">
+								<select id="caidel-chat-size" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[chat_size]">
+									<option value="small" <?php selected( $settings['chat_size'], 'small' ); ?>><?php esc_html_e( 'Small', 'caidel' ); ?></option>
+									<option value="medium" <?php selected( $settings['chat_size'], 'medium' ); ?>><?php esc_html_e( 'Medium', 'caidel' ); ?></option>
+									<option value="large" <?php selected( $settings['chat_size'], 'large' ); ?>><?php esc_html_e( 'Large', 'caidel' ); ?></option>
+								</select>
+								<p class="caidel-helper-text caidel-mt-8"><?php esc_html_e( 'The sidebar\'s width (340, 400 or 520 pixels), or the popup\'s size. Never larger than the screen.', 'caidel' ); ?></p>
 							</div>
 						</div>
 
@@ -1107,6 +1152,31 @@ trait Caidel_Admin_Trait {
 							<div class="caidel-row-content">
 								<input type="text" id="caidel-chat-greeting" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[chat_greeting]" value="<?php echo esc_attr( $settings['chat_greeting'] ); ?>" class="regular-text caidel-text-input">
 								<p class="caidel-helper-text caidel-mt-8"><?php esc_html_e( 'Leave empty and the assistant greets shoppers about the page they are on.', 'caidel' ); ?></p>
+							</div>
+						</div>
+
+						<?php require_once __DIR__ . '/blocks/class-caidel-chat.php'; ?>
+						<div class="caidel-row">
+							<label class="caidel-row-label" for="caidel-chat-placeholder"><?php esc_html_e( 'Message box hint', 'caidel' ); ?></label>
+							<div class="caidel-row-content">
+								<input type="text" id="caidel-chat-placeholder" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[chat_placeholder]" value="<?php echo esc_attr( $settings['chat_placeholder'] ); ?>" class="regular-text caidel-text-input" placeholder="<?php echo esc_attr( Caidel_Chat::default_placeholder() ); ?>">
+								<p class="caidel-helper-text caidel-mt-8"><?php esc_html_e( 'The grey text in the empty message box. Leave empty for the default shown here.', 'caidel' ); ?></p>
+							</div>
+						</div>
+
+						<div class="caidel-row">
+							<label class="caidel-row-label" for="caidel-chat-title"><?php esc_html_e( 'Panel title', 'caidel' ); ?></label>
+							<div class="caidel-row-content">
+								<input type="text" id="caidel-chat-title" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[chat_title]" value="<?php echo esc_attr( $settings['chat_title'] ); ?>" class="regular-text caidel-text-input" placeholder="<?php echo esc_attr( Caidel_Chat::default_title() ); ?>">
+								<p class="caidel-helper-text caidel-mt-8"><?php esc_html_e( 'The heading at the top of the open assistant. Leave empty for the default shown here.', 'caidel' ); ?></p>
+							</div>
+						</div>
+
+						<div class="caidel-row">
+							<label class="caidel-row-label" for="caidel-chat-launcher"><?php esc_html_e( 'Button text', 'caidel' ); ?></label>
+							<div class="caidel-row-content">
+								<input type="text" id="caidel-chat-launcher" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[chat_launcher]" value="<?php echo esc_attr( $settings['chat_launcher'] ); ?>" class="regular-text caidel-text-input" placeholder="<?php echo esc_attr( Caidel_Chat::default_launcher() ); ?>">
+								<p class="caidel-helper-text caidel-mt-8"><?php esc_html_e( 'The button shoppers click to open the assistant. Leave empty for the default shown here.', 'caidel' ); ?></p>
 							</div>
 						</div>
 					</div>

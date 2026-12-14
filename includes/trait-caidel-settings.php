@@ -96,6 +96,11 @@ trait Caidel_Settings_Trait {
 		$output['chat_enabled']                = isset( $input['chat_enabled'] ) ? (bool) $input['chat_enabled'] : false;
 		$output['chat_mode']                   = isset( $input['chat_mode'] ) && 'popup' === $input['chat_mode'] ? 'popup' : 'sidebar';
 		$output['chat_greeting']               = isset( $input['chat_greeting'] ) ? sanitize_text_field( $input['chat_greeting'] ) : '';
+		$output['chat_side']                   = isset( $input['chat_side'] ) && 'left' === $input['chat_side'] ? 'left' : 'right';
+		$output['chat_size']                   = isset( $input['chat_size'] ) && in_array( $input['chat_size'], array( 'small', 'large' ), true ) ? $input['chat_size'] : 'medium';
+		$output['chat_placeholder']            = isset( $input['chat_placeholder'] ) ? sanitize_text_field( $input['chat_placeholder'] ) : '';
+		$output['chat_title']                  = isset( $input['chat_title'] ) ? sanitize_text_field( $input['chat_title'] ) : '';
+		$output['chat_launcher']               = isset( $input['chat_launcher'] ) ? sanitize_text_field( $input['chat_launcher'] ) : '';
 
 		$limit                      = isset( $input['search_api_limit'] ) ? absint( $input['search_api_limit'] ) : 0;
 		$output['search_api_limit'] = $limit ? max( 1, min( 200, $limit ) ) : 60;
@@ -204,6 +209,11 @@ trait Caidel_Settings_Trait {
 			'chat_enabled'                => false,
 			'chat_mode'                   => 'sidebar',
 			'chat_greeting'               => '',
+			'chat_side'                   => 'right',
+			'chat_size'                   => 'medium',
+			'chat_placeholder'            => '',
+			'chat_title'                  => '',
+			'chat_launcher'               => '',
 			'search_api_limit'            => 60,
 			// Both measurement switches are off until a merchant turns them on,
 			// and they are two separate acts: recording at all, and sending a copy
@@ -310,6 +320,11 @@ trait Caidel_Settings_Trait {
 			'remote_origin_custom' => $current['remote_origin'],
 			'chat_mode'            => $current['chat_mode'],
 			'chat_greeting'        => $current['chat_greeting'],
+			'chat_side'            => $current['chat_side'],
+			'chat_size'            => $current['chat_size'],
+			'chat_placeholder'     => $current['chat_placeholder'],
+			'chat_title'           => $current['chat_title'],
+			'chat_launcher'        => $current['chat_launcher'],
 			'search_api_limit'     => $current['search_api_limit'],
 		);
 
@@ -328,7 +343,7 @@ trait Caidel_Settings_Trait {
 				} else {
 					unset( $input[ $key ] );
 				}
-			} elseif ( in_array( $key, array( 'chat_mode', 'chat_greeting', 'search_api_limit' ), true ) ) {
+			} elseif ( in_array( $key, Caidel_Admin_Rest::EDITABLE, true ) ) {
 				$input[ $key ] = is_scalar( $value ) ? (string) $value : '';
 			}
 		}
@@ -386,6 +401,33 @@ trait Caidel_Settings_Trait {
 				'type'  => 'string',
 				'label' => __( 'Chat greeting', 'caidel' ),
 				'help'  => __( 'The first line the chat shows; empty uses the default.', 'caidel' ),
+			),
+			'chat_side'                   => array(
+				'type'    => 'string',
+				'options' => array( 'right', 'left' ),
+				'label'   => __( 'Chat side', 'caidel' ),
+				'help'    => __( 'Which edge of the screen the chat opens on.', 'caidel' ),
+			),
+			'chat_size'                   => array(
+				'type'    => 'string',
+				'options' => array( 'small', 'medium', 'large' ),
+				'label'   => __( 'Chat size', 'caidel' ),
+				'help'    => __( 'How wide the sidebar is, or how large the popup is.', 'caidel' ),
+			),
+			'chat_placeholder'            => array(
+				'type'  => 'string',
+				'label' => __( 'Chat placeholder', 'caidel' ),
+				'help'  => __( 'The hint in the empty message box; empty uses the default.', 'caidel' ),
+			),
+			'chat_title'                  => array(
+				'type'  => 'string',
+				'label' => __( 'Chat title', 'caidel' ),
+				'help'  => __( 'The heading of the open panel; empty uses the default.', 'caidel' ),
+			),
+			'chat_launcher'               => array(
+				'type'  => 'string',
+				'label' => __( 'Chat button', 'caidel' ),
+				'help'  => __( 'The text on the button that opens the assistant; empty uses the default.', 'caidel' ),
 			),
 			'search_api_limit'            => array(
 				'type'  => 'integer',

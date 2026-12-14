@@ -4,7 +4,7 @@ Tags: agentic commerce, ai agents, ai shopping assistant, ai search, woocommerce
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.0.1
+Stable tag: 2.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,7 +22,7 @@ CAIDEL represents your store to your customers and the AI agents they shop with,
 
 **CAIDEL in one minute**
 
-https://www.youtube.com/watch?v=PYP-xcmSvEc
+https://www.youtube.com/watch?v=zHfw6--a3pc
 
 **Every feature in five minutes**
 
@@ -206,6 +206,9 @@ Once your shop is connected, open `CAIDEL > Support` and press "New request". Yo
 
 == Upgrade Notice ==
 
+= 2.0.2 =
+Fixes the shop assistant's close button on some themes, and keeps it clear of WhatsApp and similar corner buttons. Adds a side, a size, and your own title, button text and hint for it. The assistant now speaks Dutch on Dutch sites.
+
 = 2.0.1 =
 Your catalogue now reaches CAIDEL even when WordPress's scheduled tasks don't run, and Settings shows the sync's progress and history.
 
@@ -214,6 +217,15 @@ Major update. The old embedded assistant and its block are removed; use the new 
 
 
 == Changelog ==
+
+= 2.0.2 =
+* Fix: the shop assistant's close button did nothing on themes that style the panel's display themselves.
+* Fix: the shop assistant's button and panel now move up out of the way of a WhatsApp button, back-to-top button or similar widget in the same corner, which could cover the Send button.
+* New: the assistant opens on the right or the left, in three sizes, and its title, button text and message box hint can be changed (Settings → Shop Assistant).
+* New: Dutch translation of everything shoppers see from CAIDEL (the assistant and the Product Finder), used when the site language is Dutch.
+* Changed: the assistant's default greeting on product pages no longer assumes a skincare shop.
+* Improved: an open sidebar now moves the theme's fixed header and buttons aside along with the page, so it can stay open while shoppers browse. It pushes the page from 960 pixels wide (was 1100).
+* New: CAIDEL's screens show the plugin version in the footer, and Settings shows it next to the connection.
 
 = 2.0.1 =
 * Fixed: on sites where WordPress's scheduled tasks don't run (DISABLE_WP_CRON without a server cron, or a blocked loopback), the catalogue was queued but never sent. It is now sent from the Settings screen while it is open, by the scheduled task when it runs, and after page visits on hosts that allow it.
