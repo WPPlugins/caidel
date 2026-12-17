@@ -70,6 +70,74 @@ final class Caidel_Support {
 	public static function register() {
 		add_action( 'admin_post_caidel_support_create', array( __CLASS__, 'handle_create' ) );
 		add_action( 'admin_post_caidel_support_reply', array( __CLASS__, 'handle_reply' ) );
+		add_action( 'admin_post_caidel_support_attachment', array( __CLASS__, 'handle_attachment' ) );
+	}
+
+	/**
+	 * Image types a support reply may carry; the backend accepts only these.
+	 */
+	const PICTURE_TYPES = array( 'image/png', 'image/jpeg', 'image/gif', 'image/webp' );
+
+	/**
+	 * Where wp-admin loads a picture on a support message from.
+	 *
+	 * Through this site rather than straight from CAIDEL: the backend serves a
+	 * picture only to a request signed with this shop's secret, which a
+	 * browser does not have.
+	 *
+	 * @param string $ticket     Ticket id.
+	 * @param int    $attachment Attachment id.
+	 * @return string
+	 */
+	public static function attachment_url( $ticket, $attachment ) {
+		$ticket     = self::clean_id( $ticket );
+		$attachment = absint( $attachment );
+
+		return wp_nonce_url(
+			add_query_arg(
+				array(
+					'action'     => 'caidel_support_attachment',
+					'ticket'     => $ticket,
+					'attachment' => $attachment,
+				),
+				admin_url( 'admin-post.php' )
+			),
+			'caidel_support_attachment_' . $ticket . '_' . $attachment
+		);
+	}
+
+	/**
+	 * Stream one picture from a support message to the browser.
+	 */
+	public static function handle_attachment() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You do not have permission to do this.', 'caidel' ), '', array( 'response' => 403 ) );
+		}
+
+		$ticket     = isset( $_GET['ticket'] ) ? self::clean_id( sanitize_text_field( wp_unslash( $_GET['ticket'] ) ) ) : '';
+		$attachment = isset( $_GET['attachment'] ) ? absint( $_GET['attachment'] ) : 0;
+		$nonce      = isset( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ) : '';
+
+		if ( '' === $ticket || ! $attachment || ! wp_verify_nonce( $nonce, 'caidel_support_attachment_' . $ticket . '_' . $attachment ) ) {
+			wp_die( esc_html__( 'That picture could not be found.', 'caidel' ), '', array( 'response' => 404 ) );
+		}
+
+		$found = self::client()->call( 'GET', '/v1/support/tickets/' . rawurlencode( $ticket ) . '/attachments/' . $attachment, null, 20 );
+		$type  = is_array( $found ) && isset( $found['content_type'] ) ? (string) $found['content_type'] : '';
+		$data  = is_array( $found ) && isset( $found['data'] ) ? base64_decode( (string) $found['data'], true ) : false; // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- the picture travels as base64 in the signed JSON response.
+
+		if ( false === $data || ! in_array( $type, self::PICTURE_TYPES, true ) ) {
+			wp_die( esc_html__( 'That picture could not be found.', 'caidel' ), '', array( 'response' => 404 ) );
+		}
+
+		nocache_headers();
+		header( 'Content-Type: ' . $type );
+		header( 'Content-Length: ' . strlen( $data ) );
+		header( 'Content-Disposition: inline' );
+		header( 'X-Content-Type-Options: nosniff' );
+		header( "Content-Security-Policy: default-src 'none'; sandbox" );
+		echo $data; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- image bytes, of a type checked above, served as that type with nosniff.
+		exit;
 	}
 
 	// --- vocabulary --------------------------------------------------------------

@@ -5944,6 +5944,18 @@ trait Caidel_Admin_Trait {
 								);
 								?>
 								<div class="caidel-support__body"><?php echo wp_kses( wpautop( esc_html( $body ) ), $caidel_body_tags ); ?></div>
+								<?php $caidel_pictures = isset( $message['attachments'] ) && is_array( $message['attachments'] ) ? array_filter( $message['attachments'], 'is_array' ) : array(); ?>
+								<?php if ( $caidel_pictures ) : ?>
+									<div class="caidel-support__pictures">
+										<?php foreach ( $caidel_pictures as $caidel_picture ) : ?>
+											<?php
+											$caidel_picture_url  = Caidel_Support::attachment_url( $id, isset( $caidel_picture['id'] ) ? $caidel_picture['id'] : 0 );
+											$caidel_picture_name = isset( $caidel_picture['filename'] ) ? (string) $caidel_picture['filename'] : '';
+											?>
+											<a href="<?php echo esc_url( $caidel_picture_url ); ?>" target="_blank" rel="noopener"><img src="<?php echo esc_url( $caidel_picture_url ); ?>" alt="<?php echo esc_attr( $caidel_picture_name ); ?>" loading="lazy"></a>
+										<?php endforeach; ?>
+									</div>
+								<?php endif; ?>
 							</li>
 						<?php endforeach; ?>
 					</ol>

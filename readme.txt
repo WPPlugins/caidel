@@ -4,7 +4,7 @@ Tags: agentic commerce, ai agents, ai shopping assistant, ai search, woocommerce
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.0.2
+Stable tag: 2.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -192,6 +192,18 @@ On Microsoft Azure in Sweden, in the EU. The AI models that write answers also r
 
 All of them. CAIDEL is a European company serving shops worldwide.
 
+= How do I update CAIDEL? Should I turn on automatic updates? =
+
+When a new version is out, the Plugins page shows a yellow bar under CAIDEL: click "update now". Your settings and your connection to CAIDEL stay as they are. We recommend turning on automatic updates, so fixes and improvements reach your shop without you having to check: on the Plugins page, click "Enable auto-updates" in CAIDEL's Automatic Updates column. With screenshots: [caidel.com/faq](https://caidel.com/faq).
+
+= A new version of CAIDEL does not show up in my WordPress =
+
+WordPress checks for plugin updates about twice a day, and a new release can take a few hours to reach that check. Go to Dashboard → Updates and click "Check again": CAIDEL then appears under Plugins, ready to update. If it still does not, your hosting may have switched off update checks; install the latest version from its zip instead (next question). Step by step, with screenshots: [caidel.com/faq](https://caidel.com/faq).
+
+= How do I install or update CAIDEL from a zip file? =
+
+Download the latest version from WordPress.org: [downloads.wordpress.org/plugin/caidel.zip](https://downloads.wordpress.org/plugin/caidel.zip). In WordPress, go to Plugins → Add Plugin → Upload Plugin, choose the zip and click "Install Now". If CAIDEL is already installed, WordPress asks whether to replace it: click "Replace current with uploaded". Your settings and your connection to CAIDEL stay as they are. Do not delete the plugin first: deleting it removes its settings and its connection. Step by step, with screenshots: [caidel.com/faq](https://caidel.com/faq).
+
 = Where can I get help? =
 
 Once your shop is connected, open `CAIDEL > Support` and press "New request". You follow the conversation there, and a badge on the Support menu item shows when we have replied. It still works after your trial ends. Before you connect, visit the [CAIDEL website](https://caidel.com?utm_source=wordpress&utm_medium=plugin) or [contact us](https://caidel.com/contact?utm_source=wordpress&utm_medium=plugin).
@@ -206,6 +218,9 @@ Once your shop is connected, open `CAIDEL > Support` and press "New request". Yo
 
 == Upgrade Notice ==
 
+= 2.0.3 =
+Screenshots from CAIDEL support now show in your support requests.
+
 = 2.0.2 =
 Fixes the shop assistant's close button on some themes, and keeps it clear of WhatsApp and similar corner buttons. Adds a side, a size, and your own title, button text and hint for it. The assistant now speaks Dutch on Dutch sites.
 
@@ -217,6 +232,9 @@ Major update. The old embedded assistant and its block are removed; use the new 
 
 
 == Changelog ==
+
+= 2.0.3 =
+* New: screenshots that CAIDEL support adds to a reply are shown in the request, under CAIDEL → Support.
 
 = 2.0.2 =
 * Fix: the shop assistant's close button did nothing on themes that style the panel's display themselves.
